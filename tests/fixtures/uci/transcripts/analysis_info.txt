@@ -1,0 +1,11 @@
+# Recorded Stockfish-style multi-PV analysis lines (depths 1-10) used by fake_engine.py.
+info depth 1 seldepth 1 multipv 1 score cp 30 wdl 280 620 100 nodes 20 nps 20000 hashfull 0 tbhits 0 time 1 pv e2e4
+info depth 2 seldepth 2 multipv 1 score cp 18 wdl 240 660 100 nodes 60 nps 60000 hashfull 0 tbhits 0 time 1 pv e2e4 e7e5
+info depth 3 seldepth 3 multipv 1 score cp 32 wdl 285 610 105 nodes 140 nps 140000 hashfull 0 tbhits 0 time 1 pv e2e4 e7e5 g1f3
+info depth 4 seldepth 4 multipv 1 score cp 25 wdl 265 625 110 nodes 320 nps 320000 hashfull 1 tbhits 0 time 1 pv e2e4 e7e5 g1f3 b8c6
+info depth 5 seldepth 5 multipv 1 score cp 28 wdl 272 620 108 nodes 700 nps 700000 hashfull 1 tbhits 0 time 1 pv e2e4 e7e5 g1f3 b8c6 f1b5
+info depth 6 seldepth 6 multipv 1 score cp 26 wdl 268 624 108 nodes 1500 nps 750000 hashfull 2 tbhits 0 time 2 pv e2e4 e7e5 g1f3 b8c6 f1b5 a7a6
+info depth 7 seldepth 7 multipv 1 score cp 31 wdl 280 615 105 nodes 3100 nps 1550000 hashfull 3 tbhits 0 time 2 pv e2e4 e7e5 g1f3 b8c6 f1b5 a7a6 b5a4
+info depth 8 seldepth 8 multipv 1 score cp 29 wdl 275 620 105 nodes 6400 nps 2133000 hashfull 5 tbhits 0 time 3 pv e2e4 e7e5 g1f3 b8c6 f1b5 a7a6 b5a4 g8f6
+info depth 9 seldepth 9 multipv 1 score cp 33 wdl 286 612 102 nodes 12800 nps 2560000 hashfull 8 tbhits 0 time 5 pv e2e4 e7e5 g1f3 b8c6 f1b5 a7a6 b5a4 g8f6 e1g1
+info depth 10 seldepth 10 multipv 1 score cp 34 wdl 290 610 100 nodes 25600 nps 2844444 hashfull 12 tbhits 0 time 9 pv e2e4 e7e5 g1f3 b8c6 f1b5 a7a6 b5a4 g8f6 e1g1 f8e7
