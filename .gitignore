@@ -1,0 +1,27 @@
+# secrets
+.env
+*.pem
+
+# python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+build/
+dist/
+*.egg-info/
+
+# engine binary (installed by ops, not committed)
+vendor/stockfish/
+
+# local data / logs
+*.db
+*.db-*
+*.db.*
+logs/
+data/*.db*
+
+# editors / os
+.DS_Store
+.idea/
+.vscode/

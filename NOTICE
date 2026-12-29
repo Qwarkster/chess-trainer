@@ -1,0 +1,47 @@
+# NOTICE — Tempo (chess-trainer)
+
+Tempo is an original local/LAN chess trainer. This file records third-party
+components, data sets and licences. Placeholder sections are completed as the
+corresponding components land (Wave 1–3); see `notes/DATA.md` and
+`assets/provenance.json` for the authoritative provenance records.
+
+## Application licence
+
+Tempo itself is licensed GPL-3.0-or-later. See `LICENSE`.
+
+## Stockfish engine (GPL-3.0-or-later)
+
+- Component: Stockfish 19 (official `sf_19`, Linux x86-64) run as a separate
+  UCI process; not linked into the application.
+- Source pointer: https://github.com/official-stockfish/Stockfish (tag `sf_19`)
+- Binary version/sha256 and install script: filled by `ops` in
+  `tools/install-stockfish.sh` and `notes/OVERVIEW.md`.
+- Stockfish is free software licensed under the GNU General Public License v3
+  (or later). The binary is not committed; it is installed under
+  `vendor/stockfish/` (gitignored) and its corresponding source is available
+  from the upstream repository above.
+
+## Data sets (CC0)
+
+- `lichess-org/chess-openings` (CC0 1.0) — opening names/ECO index.
+- Lichess puzzle subset (CC0 1.0) — committed gzip subset; full set importable
+  from the upstream database.
+- Attribution and retrieval details: `notes/DATA.md` (written by `researcher`).
+
+## Fonts (SIL Open Font License 1.1)
+
+- Bundled OFL fonts (names, authors, licence files and sha256) are recorded in
+  `web/assets/fonts/` and `assets/provenance.json` once the original design
+  assets land (filled by `frontend`).
+
+## Online services
+
+- Lichess and Chess.com public APIs are optional, cached and user-initiated
+  import sources only. Tempo is not affiliated with, endorsed by or sponsored
+  by Chess.com or Lichess; all trademarks belong to their respective owners.
+
+## Original artwork
+
+- 2D pieces, board themes, icons and 3D Tempo Monolith sets are original to
+  this project, created with the org's own tooling; provenance is recorded in
+  `assets/provenance.json`.
