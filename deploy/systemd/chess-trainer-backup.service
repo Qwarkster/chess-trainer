@@ -1,0 +1,20 @@
+[Unit]
+Description=Tempo chess trainer daily SQLite backup
+After=chess-trainer.service
+
+[Service]
+Type=oneshot
+ExecStart=/home/dave/projects/chess-trainer-release/current/tools/backup.sh
+Environment=CHESS_DATA_DIR=/home/dave/.local/share/chess-trainer
+Environment=CHESS_BACKUP_DIR=/home/dave/.local/share/chess-trainer/backups
+Environment=CHESS_BACKUP_SECOND_DIR=/home/dave/backups/chess-trainer
+UMask=0077
+Nice=10
+TimeoutStartSec=900
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=%h/.local/share/chess-trainer -%h/backups/chess-trainer
+StandardOutput=append:%h/.local/share/chess-trainer/logs/backup.log
+StandardError=append:%h/.local/share/chess-trainer/logs/backup.log
