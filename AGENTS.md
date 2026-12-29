@@ -40,6 +40,61 @@ merge gate (`require_ci: false`).
   (`CHESS_DATA_DIR`, default `~/.local/share/chess-trainer/` on the host), gitignored.
 - `assets/` and `web/assets/` — original artwork only, with provenance recorded.
 
+## Rules package conventions (`server/chess/`)
+
+- Pure stdlib, zero I/O, no engine/store imports. `Board` is the single authority for
+  FEN validation, legal move generation, SAN/UCI parsing, check/mate/stalemate,
+  50-move, threefold repetition and insufficient material; the HTTP API and engine
+  adapter both re-validate positions through it.
+- FEN parsing rejects malformed ranks/pieces, missing/duplicate kings, illegal pawn
+  ranks, inconsistent castling rights, invalid en-passant squares, opposite check and
+  control characters; never pass unvalidated strings into UCI commands.
+- Any movegen change must keep the perft suite green: startpos depth 4 (20/400/8902/
+  197281), Kiwipete depth 3 (48/2039/97862), positions 3-5 depth 3-4. Run:
+  `python3 -m unittest tests.test_chess_rules -v`.
+- SAN/PGN tests cover round-trips, disambiguation, promotions, castling, en passant,
+  comments/variations stripping and per-game error isolation:
+  `python3 -m unittest tests.test_chess_san_pgn -v`.
+
+## Engine adapter conventions (`server/engine/`)
+
+- Spawn Stockfish with fixed argv `[binary]`, `shell=False`, minimal env and no
+  user-controlled command strings; validate every FEN/move with `server.chess` before
+  sending `position`, and strip/reject CR/LF in UCI values.
+- UCI option whitelist only: `Skill Level` 0-20, `UCI_LimitStrength`, `UCI_Elo`
+  1320-3190, `Threads` 1-2, `Hash` 1-256, `MultiPV` 1-5, `UCI_ShowWDL`,
+  `Move Overhead` 0-5000. Unknown/out-of-range options raise `EngineOptionError`.
+- Handshake `uci`->`uciok` timeout 10 s; `go` timeout 60 s then `stop`, SIGTERM, SIGKILL;
+  crashes/`info string CRITICAL ERROR` mark the process dead and the next request
+  respawns it (restart counter in `/healthz`). Pools: one play engine + one analysis
+  engine, FIFO queues, reject with 429 when full.
+- Unit/integration tests use `tests/fixtures/uci/fake_engine.py` (recorded-UCI
+  transcripts; env switches for handshake timeout, go hang/kill, crash, cancel). No test
+  requires Stockfish installed; `tools/smoke-engine.sh` runs the real-engine smoke when
+  a binary is present (or prints SKIP and exits 0 when absent).
+
+## Store and HTTP conventions (`server/store/`, `server/http/`, `server/app.py`)
+
+- SQLite WAL under `CHESS_DATA_DIR` (default `~/.local/share/chess-trainer/`), schema
+  version in `meta`, `foreign_keys=ON`, `synchronous=NORMAL`. Migrations are
+  forward-only: add a new `(version, description, sql)` entry to `MIGRATIONS`, never
+  edit an applied migration; pre-migration `VACUUM INTO` backup runs automatically.
+- API errors use `{error:{code,message,details?}}`. Enforce Host/Origin allowlist
+  (`CHESS_ALLOWED_HOSTS` overrides defaults localhost/127.0.0.1/::1/192.168.100.204),
+  `Content-Type: application/json` for mutating calls, 1 MiB JSON body limit (10 MiB for
+  `/api/games/import`), static path traversal guard and `X-Content-Type-Options: nosniff`.
+- Every game import re-validates PGN through `server/chess`; dedupe by canonical-PGN
+  sha256; malformed games report per-game errors without aborting the batch.
+
+## Test conventions (`tests/`)
+
+- Local gate (no CI, no install): `python3 -m unittest discover -s tests -v`.
+- Tests must be hermetic: temp `CHESS_DATA_DIR` for store/API tests, fixture engine for
+  engine/API tests, no network, no Stockfish binary required. Clean up engines and
+  temporary directories so no orphan processes remain.
+- API/security changes need integration coverage in `tests/test_api.py` (Host/Origin,
+  body limits, error envelopes, engine failure/restart/timeout paths).
+
 ## Secrets
 
 - Never commit credentials. `.env.example` documents the variables; real values live in
