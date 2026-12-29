@@ -1,0 +1,39 @@
+[Unit]
+Description=Tempo chess trainer (local/LAN)
+Documentation=https://github.com/Qwarkster/chess-trainer
+After=network.target
+StartLimitIntervalSec=300
+StartLimitBurst=5
+
+[Service]
+Type=simple
+WorkingDirectory=/home/dave/projects/chess-trainer-release/current
+Environment=CHESS_HOST=192.168.100.204
+Environment=CHESS_PORT=8791
+Environment=CHESS_DATA_DIR=/home/dave/.local/share/chess-trainer
+Environment=CHESS_ENGINE_PATH=/home/dave/projects/chess-trainer-release/current/vendor/stockfish/stockfish
+Environment=CHESS_ENGINE_THREADS=2
+Environment=CHESS_ENGINE_HASH_MB=128
+Environment=PYTHONUNBUFFERED=1
+EnvironmentFile=-%h/.config/chess-trainer/env
+ExecStartPre=/bin/mkdir -p %h/.local/share/chess-trainer/logs %h/.local/share/chess-trainer/backups
+ExecStart=/usr/bin/python3 -m server.app
+Restart=always
+RestartSec=5
+KillSignal=SIGTERM
+TimeoutStopSec=30
+UMask=0077
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=%h/.local/share/chess-trainer
+MemoryMax=4G
+CPUQuota=300%
+TasksMax=256
+Nice=5
+StandardOutput=append:%h/.local/share/chess-trainer/logs/chess-trainer.log
+StandardError=append:%h/.local/share/chess-trainer/logs/chess-trainer.log
+
+[Install]
+WantedBy=default.target

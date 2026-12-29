@@ -1,0 +1,11 @@
+[Unit]
+Description=Daily Tempo chess trainer backup
+
+[Timer]
+OnCalendar=*-*-* 03:40:00
+Persistent=true
+RandomizedDelaySec=10min
+Unit=chess-trainer-backup.service
+
+[Install]
+WantedBy=timers.target

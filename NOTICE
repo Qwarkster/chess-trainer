@@ -11,15 +11,32 @@ Tempo itself is licensed GPL-3.0-or-later. See `LICENSE`.
 
 ## Stockfish engine (GPL-3.0-or-later)
 
-- Component: Stockfish 19 (official `sf_19`, Linux x86-64) run as a separate
-  UCI process; not linked into the application.
-- Source pointer: https://github.com/official-stockfish/Stockfish (tag `sf_19`)
-- Binary version/sha256 and install script: filled by `ops` in
-  `tools/install-stockfish.sh` and `notes/OVERVIEW.md`.
-- Stockfish is free software licensed under the GNU General Public License v3
-  (or later). The binary is not committed; it is installed under
-  `vendor/stockfish/` (gitignored) and its corresponding source is available
-  from the upstream repository above.
+- Component: Stockfish 19 (official release `sf_19`, published 2026-09-05,
+  Linux x86-64 universal), run as a separate native UCI process; not linked
+  into the application.
+- Release: https://github.com/official-stockfish/Stockfish/releases/tag/sf_19
+- Download asset: `stockfish-linux-x86-64-universal.tar.gz` (81,388,977 bytes)
+  https://github.com/official-stockfish/Stockfish/releases/download/sf_19/stockfish-linux-x86-64-universal.tar.gz
+- Archive SHA-256:
+  `9defc0d4e55d49c65a6d042f3e571a39fcea499ade6dbe741b53b8c65e03611f`
+- Binary SHA-256:
+  `0f83d24cc46d2c66c60f16001af5444873bc112b7d028594513426894c12da19`
+  (`stockfish/stockfish-linux-x86-64-universal` in the archive; installed as
+  `vendor/stockfish/stockfish`, mode 0755)
+- Corresponding source pointer:
+  https://github.com/official-stockfish/Stockfish/archive/refs/tags/sf_19.tar.gz
+  (git tag `sf_19`; build with `make -C src build ARCH=x86-64-modern` or the
+  upstream scripts in the archive).
+- Licence: GPL-3.0-or-later; `Copying.txt` is installed next to the binary as
+  `vendor/stockfish/Copying.txt`, with `AUTHORS` and `PROVENANCE.txt`. The
+  upstream README notes that NNUE networks were trained on Leela Chess Zero
+  data (ODbL notice).
+- Installer: `tools/install-stockfish.sh` downloads the pinned archive,
+  verifies the recorded SHA-256, installs under `vendor/stockfish/`
+  (gitignored, not committed), and proves `uci` -> `uciok`,
+  `isready` -> `readyok`.
+- The binary is not committed; it is installed under `vendor/stockfish/` and
+  its corresponding source is available from the upstream repository above.
 
 ## Data sets (CC0)
 
