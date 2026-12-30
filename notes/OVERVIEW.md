@@ -58,7 +58,7 @@ tools/probe-env.sh                            # python/node/Chromium/port/state/
 
 # Backup, restore and LAN smoke (day-2: docs/RUNBOOK.md, docs/DEPLOY.md)
 tools/backup.sh --dry-run
-tools/restore-drill.sh --backup-dir "$HOME/.local/share/chess-trainer/backups" --port 8792
+tools/restore-drill.sh --backup-dir "$HOME/.local/share/chess-trainer/backups" --port 8793  # 8792 is TowerRPG on the host
 tools/lan-smoke.sh --host 192.168.100.204 --port 8791 --deep   # default --min-schema 3
 
 # Actions policy audit (org root /home/dave/projects/agents)
@@ -167,10 +167,11 @@ There is no `.github/workflows/`.
   `~/backups/chess-trainer/` (sha256 + integrity check).
 - Timer: `chess-trainer-backup.timer` runs daily at 03:40 host time
   (`Persistent=true`, randomized 10 min); logs append to `logs/backup.log`.
-- Restore: `tools/restore-drill.sh --backup-dir ... --port 8792` restores the newest
+- Restore: `tools/restore-drill.sh --backup-dir ... --port 8793` restores the newest
   snapshot into a scratch data dir, starts the server on an alternate port and probes
-  `/healthz` (+ `/api/games`, `/api/openings/lookup`, exports). Recorded drill: PASS
-  elapsed 21,078 ms on port 8792 (2026-12-30).
+  `/healthz` (+ `/api/games`, `/api/openings/lookup`, exports). Recorded drills on
+  2026-12-30 after the T3.4 redeploy: PASS 2409 ms on port 8793 (v3 snapshot) and PASS
+  5417 ms (pre-migration v2 snapshot migrated to v3); host port 8792 is now TowerRPG.
 - Manual run, overrides, restore drill record and real-restore steps: `docs/RUNBOOK.md`.
 
 ## Engine install
@@ -197,13 +198,16 @@ There is no `.github/workflows/`.
   `~/projects/chess-trainer-release/current` (symlink-swap rollback), bound to
   `192.168.100.204:8791`; `docs/DEPLOY.md` has the install/release/rollback steps and
   `docs/RUNBOOK.md` has day-2 operations.
-- Host state observed at final QA (2026-12-30): service `active (running)` (MainPID
-  1659324), backup timer `active (waiting)`, `current -> releases/b1015b0...`
-  serving schema v2 with `/healthz` 200 `status=ok db=ready engine.ok=true`
-  (listener `192.168.100.204:8791`, latency 2 ms; `lan-smoke.sh --min-schema 2` PASS).
-  **The live release `b1015b0` predates T3.1/#11 (main `0df3a23` is schema v3, adds
-  exports and fixes `index.json` openings lookup); `ops` redeploys after pm merges,
-  then re-runs `tools/lan-smoke.sh --deep` and the restore drill.**
+- Host state observed after the T3.4 redeploy (2026-12-30, `ops`): release `0186760`
+  (PR #12) is live; service `active (running)` (MainPID 2319193), backup timer
+  `active (waiting)`, `current -> releases/018676004ca4...` serving schema v3 with
+  `/healthz` 200 `status=ok db=ready schema_version=3 engine.ok=true` (listener
+  `192.168.100.204:8791`, latency 2 ms; `lan-smoke.sh --deep` all PASS, 0 warnings).
+  Migration v2 -> v3 wrote `pre-migration-v2-20261230T145915520755Z.db`; post-deploy
+  backup `chess-2026-12-30.db` (schema v3) sha256 `21a2c31f...cc998`; restore drills
+  PASS on port 8793 (v3 snapshot 2409 ms, pre-migration v2 5417 ms; 8792 is now
+  TowerRPG). Live opening lookup returns HTTP 200 in 172 ms; the `b1015b0` defect is
+  resolved. Final QA's earlier observation of `b1015b0`/schema v2 is superseded.
 - LAN-only and unauthenticated: no accounts in v1, no port-forward/tunnel/public
   endpoint; any device on `192.168.100.0/24` can use the trainer. Request-layer
   controls: Host and Origin allowlist (`CHESS_ALLOWED_HOSTS`), cross-site checks, JSON

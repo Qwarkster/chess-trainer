@@ -1,6 +1,6 @@
 # Deploying Tempo on the home LAN
 
-Status: current (Wave 3 T3.3 host deploy complete) | Owner: `ops` | Date: 2026-12-30
+Status: current (Wave 3 T3.4 redeploy complete) | Owner: `ops` | Date: 2026-12-30
 
 ## Summary
 
@@ -9,8 +9,10 @@ Tempo runs as a systemd `--user` service on the home host, bound to the LAN addr
 pinned, sha256-verified native binary under `vendor/stockfish/` (gitignored) and is
 never committed. Deploys use a versioned release directory with a `current` symlink;
 rollback is a symlink flip and a service restart. No GitHub Actions, no public
-endpoint and no router port-forward. Live on 2026-12-30: release `b1015b0`, service
-`active (running)`, backup timer `active (waiting)`, `Linger=yes`.
+endpoint and no router port-forward. Live on 2026-12-30 after the T3.4 redeploy:
+release `0186760` (`origin/main` after PR #12), schema v3, service `active (running)`,
+backup timer `active (waiting)`, `Linger=yes`. The previous release `b1015b0` is kept
+for rollback.
 
 ## Host facts and port allocation
 
@@ -18,6 +20,8 @@ endpoint and no router port-forward. Live on 2026-12-30: release `b1015b0`, serv
 - Listeners observed in the host namespace 2026-12-29 include 8787, 8790, 8090, 7001,
   6001, 22, 53, 5432 and 631; no listener on 8791-8799 (`ss -ltn`, captured in the W1.3
   probe evidence; L6 LAN/UFW audit artifact `art-20261229-bbcf21` in `Qwarkster/agents`).
+  By 2026-12-30, 8790 and 8792 (`towerrpg.service`) are in use; `chess-trainer` remains
+  on 8791 and 8793 is free for restore drills.
 - Selected service port: **8791** (`CHESS_HOST=192.168.100.204`, `CHESS_PORT=8791`).
   If 8791 is taken later, `tools/probe-env.sh` reports the next free port in 8791-8799;
   update the unit environment and the `projects.chess-trainer.services` registry entry
@@ -136,28 +140,33 @@ From a second LAN device (phone/laptop): `curl -fsS http://192.168.100.204:8791/
 Expect `{"status":"ok",...}`. The unit binds the explicit LAN IP, not `0.0.0.0` and not
 loopback. `lan-smoke.sh` verifies via `ss` that the listener is `192.168.100.204:8791`
 and fails on a wildcard listener unless `--allow-any-bind` is passed. `/healthz` reports
-engine status once the Wave 1A engine manager lands; the bootstrap server reports `db` only.
+the schema version plus engine and pool status; on the current release expect
+`schema_version=3`, `db=ready` and `engine.ok=true`.
 
-## Deployed host record (2026-12-30)
+## Deployed host record (2026-12-30, Wave 3 T3.4 redeploy)
 
 | Item | Value |
 |---|---|
-| Release SHA | `b1015b0ebc77a68ac10011cde0074545104ee4fa` (`origin/main`) |
-| Release dir / symlink | `/home/dave/projects/chess-trainer-release/releases/b1015b0...`; `current -> releases/b1015b0...`; `vendor -> shared/vendor` |
-| Stockfish | `shared/vendor/stockfish/stockfish` sha256 `0f83d24cc46d2c66c60f16001af5444873bc112b7d028594513426894c12da19`, `uciok`/`readyok` |
-| Unit files | `~/.config/systemd/user/chess-trainer{,-backup}.service`, `chess-trainer-backup.timer`; `default.target.wants` and `timers.target.wants` symlinks created |
-| Service | `chess-trainer.service` `active (running)`, `enabled`, MainPID 1659324 (after restart test; initial PID 1642993) |
-| Timer | `chess-trainer-backup.timer` `active (waiting)`, `enabled`, next elapse 2026-12-31 03:46:40 EST |
-| Linger | `Linger=yes` |
+| Release SHA | `018676004ca4f6915a9daee40c0866ec771900d4` (`origin/main` after PR #12) |
+| Previous release | `b1015b0ebc77a68ac10011cde0074545104ee4fa` kept under `releases/` for symlink rollback |
+| Release dir / symlink | `/home/dave/projects/chess-trainer-release/releases/0186760...`; `current -> releases/0186760...`; `vendor -> shared/vendor` |
+| Stockfish | `shared/vendor/stockfish/stockfish` sha256 `0f83d24cc46d2c66c60f16001af5444873bc112b7d028594513426894c12da19`, `uciok`/`readyok`; unchanged |
+| Unit files | `~/.config/systemd/user/chess-trainer{,-backup}.service`, `chess-trainer-backup.timer` unchanged (byte-identical to `deploy/systemd/`); `default.target.wants` and `timers.target.wants` symlinks present |
+| Service | `chess-trainer.service` `active (running)`, `enabled`, MainPID 2319193, `NRestarts=0` after restart |
+| Timer | `chess-trainer-backup.timer` `active (waiting)`, `enabled`, next elapse 2026-12-31 03:41:39 EST |
+| Linger | `Linger=yes`; `loginctl enable-linger dave` not needed |
 | LAN bind | `ss -ltn` shows `192.168.100.204:8791` only (no wildcard/tailnet listener) |
-| Health | host namespace `/healthz`: HTTP 200 `status=ok db=ready engine.ok=true`; `lan-smoke.sh` PASS latency 2ms |
-| Backup | `chess-2026-12-30.db` sha256 `cc206f99aed4fe13658c186059123dab7028badf3d0007c6a57a33b6586b005d`, `integrity_check=ok`, second copy identical; games=1, progress_events=1 |
-| Restart | `systemctl --user restart chess-trainer.service` -> MainPID 1642993 -> 1659324, health PASS after startup, seeded game/progress persisted |
-| Restore drill | `tools/restore-drill.sh` host namespace port 8792 PASS elapsed 21078 ms; see `docs/RUNBOOK.md` drill table |
-| Seeded data | game `cd3cb0e9a7dc47f8a7588632b337f530`; progress kind `restore_drill` marker `chess-t33-restore-20261230` |
-| Second LAN device | operator check: `curl -fsS http://192.168.100.204:8791/healthz` -> `status=ok` (headless run verified host side only) |
+| Health | host namespace `/healthz`: HTTP 200 `status=ok db=ready schema_version=3 engine.ok=true`; pools `play`/`analysis` workers alive |
+| Deep LAN smoke | `current/tools/lan-smoke.sh --host 192.168.100.204 --port 8791 --deep` in host namespace: all PASS (health schema=3 engine=ok, latency 2 ms, toolbox schema=3, games total=1, games export `tempo.games.v1`, progress export `tempo.progress.v1`, bind matched, 0 warnings, exit 0) |
+| Opening lookup | live `/api/openings/lookup?play=e4` HTTP 200 `{"eco":"B00","name":"King's Pawn Game","matched":true,...}` in 0.172 s; T3.3 defect fixed by `343bcc4` + #11 |
+| Schema migration | v2 -> v3 applied on first start; `maintenance_runs` records `migration` id=1 (`from_version=2`, `to_version=3`, `applied_versions=[3]`); pre-migration backup `pre-migration-v2-20261230T145915520755Z.db` (184320 bytes, sha256 `cc206f99aed4fe13658c186059123dab7028badf3d0007c6a57a33b6586b005d`, `.sha256` sidecar, `integrity_check=ok`) and older `pre-migration-v1-20261230T031546916344Z.db` retained |
+| Backup | post-deploy `chess-trainer-backup.service` run: `chess-2026-12-30.db` schema_version=3, size 212992, sha256 `21a2c31fb10f910a3b29910d84cd61d2a264fab6d9cc946c4d63625aed7cc998`, `integrity_check=ok`, identical second copy under `~/backups/chess-trainer/`; games=1, progress event present |
+| Restore drill | newest v3 snapshot: port 8793 PASS elapsed 2409 ms (integrity ok tables=19, healthz schema=3, games/openings/progress/engine ok); pre-migration v2 snapshot: port 8793 PASS elapsed 5417 ms (migrated v2->v3, pre-migration backup validated); see `docs/RUNBOOK.md` drill table |
+| Seeded data | game `cd3cb0e9a7dc47f8a7588632b337f530`; progress kind `restore_drill` marker `chess-t33-restore-20261230` survived migration and restore drills |
+| Second LAN device | **operator confirmation pending** (headless run has no physical phone/laptop): on a LAN phone/laptop run `curl -fsS http://192.168.100.204:8791/healthz` and expect `{"status":"ok",...}`; record the date/result here |
+| Reboot check | **operator confirmation pending** (headless run cannot reboot): after the next host reboot verify `systemctl --user is-active chess-trainer.service` -> `active`, `systemctl --user list-timers chess-trainer-backup.timer` shows the next run, and `/healthz` reports `status=ok schema_version=3 engine.ok=true`; enabled units and `Linger=yes` verified before reboot |
 | UFW | `/etc/ufw/ufw.conf` `ENABLED=no`; `ufw.service` enabled/active (oneshot); run `sudo ufw status verbose` for rules; if enabled allow SSH then `192.168.100.0/24 -> 8791/tcp` |
-| Known defect | live opening lookup HTTP 500 on `b1015b0` (`server/openings.py:57-58` reads numeric `rows` from `data/openings/index.json` instead of `entries`; TSV build ~20 s); worked around in drill with TSV-only `--openings-dir`; `implementer` owns the fix |
+| Known defect | **resolved**: legacy opening-lookup HTTP 500 on `b1015b0` is fixed on `0186760` (T3.1 `343bcc4` + #11; live lookup 200 in 0.172 s, no TSV workaround needed). Note: host port 8792 is now `towerrpg.service` (`0.0.0.0:8792`), so the restore drill uses free port 8793 on this host |
 
 ## Rollback and stop
 
@@ -173,6 +182,10 @@ tools/lan-smoke.sh --host 192.168.100.204 --port 8791
 
 Keep the failed release directory until rollback is verified. If the release ran a
 forward-only DB migration, restore the pre-migration snapshot first (`docs/RUNBOOK.md`).
+For the 2026-12-30 v2 -> v3 migration, rolling back to `b1015b0` requires restoring
+`~/.local/share/chess-trainer/backups/pre-migration-v2-20261230T145915520755Z.db` first
+(sha256 `cc206f99...b005d`); the schema v3 daily snapshot is `chess-2026-12-30.db`
+(sha256 `21a2c31f...cc998`).
 Stop/disable:
 
 ```bash
@@ -201,12 +214,15 @@ The backup timer may stay enabled while the service is stopped.
 
 ## Limits and follow-ups
 
-- Host deploy, backup unit run, restart survival and restore drill are complete on
-  `b1015b0`; second-LAN-device `/healthz` and a reboot check remain operator confirmation
-  steps (the headless run has no second device and cannot reboot).
-- Known main defect: live opening lookup returns HTTP 500 while `data/openings/index.json`
-  is present (loader bug) and the first TSV-based index build takes ~20 s; `implementer`
-  owns the fix. Until merged, `CHESS_OPENINGS_DIR` can point at a TSV-only directory.
-- Registry `projects.chess-trainer.services` (port 8791 + backup service) lands in the
-  paired `Qwarkster/agents` PR; re-flip the release after the opening fix and any later
-  merges, then re-run `tools/lan-smoke.sh` and the restore drill.
+- Host redeploy to `0186760`, schema v2 -> v3 migration, deep LAN smoke, backup unit run
+  and both restore drills (v3 snapshot and pre-migration v2 snapshot) are complete;
+  second-LAN-device `/healthz` and a host reboot check remain operator confirmation steps
+  (the headless run has no second device and cannot reboot). Exact operator commands are
+  in the deployed host record above.
+- The `b1015b0` opening-loader defect is resolved and verified live on `0186760`
+  (`/api/openings/lookup?play=e4` HTTP 200 `matched=true` in 0.172 s); no
+  `CHESS_OPENINGS_DIR` workaround is needed.
+- Registry `projects.chess-trainer.services` (port 8791 + backup service) is registered
+  in the paired `Qwarkster/agents` PR; re-flip the release after any later merges, then
+  re-run `tools/lan-smoke.sh --deep` and the restore drill. On this host use a free
+  restore-drill port (8793; 8792 is occupied by `towerrpg.service`).

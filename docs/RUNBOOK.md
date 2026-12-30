@@ -1,14 +1,14 @@
 # Tempo operations runbook
 
-Status: current (Wave 3 T3.3 finalized) | Owner: `ops` | Date: 2026-12-30
+Status: current (Wave 3 T3.4 redeploy finalized) | Owner: `ops` | Date: 2026-12-30
 
 ## Summary
 
 Day-2 operations for the Tempo LAN service on the home host: health checks, service
 control, file logs, daily backups, restore drill, rollback, port/firewall and the LAN
-trust boundary. Live release `b1015b0` (`current` symlink) runs as `chess-trainer.service`
-on `192.168.100.204:8791`; state under `~/.local/share/chess-trainer`; no public endpoint
-and no router port-forward.
+trust boundary. Live release `0186760` (`current` symlink, schema v3) runs as
+`chess-trainer.service` on `192.168.100.204:8791`; state under
+`~/.local/share/chess-trainer`; no public endpoint and no router port-forward.
 
 ## Health and status
 
@@ -27,15 +27,20 @@ systemd-run --user --wait --pipe --collect tools/lan-smoke.sh --host 192.168.100
 ```
 
 From a second LAN device (phone/laptop): `curl -fsS http://192.168.100.204:8791/healthz`.
-Expected `/healthz`: `{"status":"ok","db":"ready",...,"engine":{"ok":true,...}}`.
-Host check 2026-12-30: `PASS lan-smoke ... status=200 latency_ms=2 version=0.1.0 db=ready
-engine=ok (0 warnings)`, listener `192.168.100.204:8791`; the headless agent run cannot
-drive a second physical device, so the second-device curl is the operator confirmation
-step recorded in DEPLOY.md. `lan-smoke.sh` fails on non-200, status != ok, `db`
-missing/error, `engine.ok=false`, or a listener visible to `ss` that does not match the
-explicit `HOST:PORT` bind; on a second device `ss` sees no local listener and warns only.
-`probe-env.sh` exits 0 only when python3, node, cached Chromium, a free port, a writable
-state dir, the Stockfish binary (`uciok`/`readyok`) and linger are healthy.
+Expected `/healthz`: `{"status":"ok","db":"ready","db_detail":{"schema_version":3,...},
+"engine":{"ok":true,...}}`.
+Host check 2026-12-30 after the T3.4 redeploy: `PASS lan-smoke: GET
+http://192.168.100.204:8791/healthz status=200 latency_ms=2 version=0.1.0 db=ready
+schema=3 engine=ok (0 warnings)`, listener `192.168.100.204:8791`; `--deep` all PASS
+(toolbox schema=3, games total=1, `tempo.games.v1` export, `tempo.progress.v1` export);
+live `/api/openings/lookup?play=e4` HTTP 200 `matched=true` in 0.172 s. The headless agent
+run cannot drive a second physical device or reboot the host, so the second-device curl
+and reboot check are the operator confirmation steps recorded in `docs/DEPLOY.md`.
+`lan-smoke.sh` fails on non-200, status != ok, `db` missing/error, `engine.ok=false`, or a
+listener visible to `ss` that does not match the explicit `HOST:PORT` bind; on a second
+device `ss` sees no local listener and warns only. `probe-env.sh` exits 0 only when
+python3, node, cached Chromium, a free port, a writable state dir, the Stockfish binary
+(`uciok`/`readyok`) and linger are healthy.
 
 ## Service control and logs
 
@@ -89,24 +94,31 @@ Keep `~/backups/chess-trainer` present because the backup unit runs with
 to a second disk/NAS/USB or user-owned storage; never commit snapshots. Local scratch
 evidence 2026-12-29: snapshot `chess-2026-12-29.db` sha256 `80b2de42...a537e1`,
 `integrity_check=ok`, second copy identical; artifact `backup-scratch.txt`.
-Live host evidence 2026-12-30: `chess-trainer-backup.service` run via
-`systemctl --user start` produced `~/.local/share/chess-trainer/backups/chess-2026-12-30.db`
-(184320 bytes, sha256 `cc206f99aed4fe13658c186059123dab7028badf3d0007c6a57a33b6586b005d`,
-`integrity_check=ok`, games=1, progress_events=1) and an identical second copy under
-`~/backups/chess-trainer/`; timer enabled, next elapse 2026-12-31 03:46:40 EST.
+Live host evidence 2026-12-30 after the T3.4 redeploy: `chess-trainer-backup.service` run
+via `systemctl --user start` produced `~/.local/share/chess-trainer/backups/chess-2026-12-30.db`
+(schema_version=3, 212992 bytes, sha256
+`21a2c31fb10f910a3b29910d84cd61d2a264fab6d9cc946c4d63625aed7cc998`, `integrity_check=ok`,
+games=1, progress event present) and an identical second copy under
+`~/backups/chess-trainer/`; timer enabled, next elapse 2026-12-31 03:41:39 EST. The
+pre-migration v2 snapshot `pre-migration-v2-20261230T145915520755Z.db` (184320 bytes, sha256
+`cc206f99aed4fe13658c186059123dab7028badf3d0007c6a57a33b6586b005d`, `.sha256` sidecar) is
+retained in the same backups directory as the rollback point.
 
 ## Restore drill
 
 Required after Wave 1 plumbing, after any schema migration, and before DoD sign-off:
 
 ```bash
-tools/restore-drill.sh --backup-dir ~/.local/share/chess-trainer/backups --port 8792
-# or: tools/restore-drill.sh --snapshot FILE --port 8792 [--keep-scratch]
+tools/restore-drill.sh --backup-dir ~/.local/share/chess-trainer/backups --port 8793
+# or: tools/restore-drill.sh --snapshot FILE --port 8793 [--keep-scratch]
 ```
+
+On the home host port 8792 is now used by `towerrpg.service` (`0.0.0.0:8792`); pass a free
+alternate port such as `8793` (the script default remains 8792 for other hosts).
 
 The script copies the newest `chess-YYYY-MM-DD.db` (or `--snapshot`) to a scratch dir as
 `chess.db` (mode 600), runs `PRAGMA integrity_check`, starts
-`python3 -m server.app --host 127.0.0.1 --port 8792` with `CHESS_DATA_DIR` at the scratch
+`python3 -m server.app --host 127.0.0.1 --port <chosen>` with `CHESS_DATA_DIR` at the scratch
 copy, waits for `/healthz` (`status=ok`, db ready, engine ok), then requires
 `GET /api/games`, `GET /api/openings/lookup`, `GET /api/progress/events` and a Stockfish
 analysis search (`POST /api/engine/analyze` -> `bestmove`), stops the server, removes the
@@ -120,17 +132,19 @@ Drill record (append each run):
 | Date | Snapshot | Result | Elapsed | Notes |
 |---|---|---|---|---|
 | 2026-12-29 | scratch DB snapshot (Wave 1 bootstrap server) | PASS: `integrity_check=ok`, `healthz=ok version=0.1.0 db=ready` | 354 ms | `/api/games` and opening lookup skipped (404; not implemented in Wave 1); port 8792; evidence `restore-drill.txt` |
-| 2026-12-30 | live `chess-2026-12-30.db` (sha256 `cc206f99...b005d`) | PASS: `integrity_check=ok tables=18`, `healthz=ok db=ready engine=ok`, games=1 expected present, openings matched B00, progress `restore_drill` marker present, engine bestmove `d2d4` depth=6 | 21078 ms | host namespace port 8792, release `current` b1015b0; `--openings-dir` TSV-only workaround for the known main openings-loader defect below; evidence `restore-drill-host.txt` |
+| 2026-12-30 | live `chess-2026-12-30.db` (sha256 `cc206f99...b005d`) | PASS: `integrity_check=ok tables=18`, `healthz=ok db=ready engine=ok`, games=1 expected present, openings matched B00, progress `restore_drill` marker present, engine bestmove `d2d4` depth=6 | 21078 ms | host namespace port 8792, release `current` b1015b0; `--openings-dir` TSV-only workaround for the `b1015b0` opening-loader defect; evidence `restore-drill-host.txt` (historical; defect resolved on `0186760`) |
+| 2026-12-30 (T3.4 redeploy) | live `chess-2026-12-30.db` schema v3 (sha256 `21a2c31f...cc998`) | PASS: `integrity_check=ok tables=19`, `healthz=ok db=ready schema=3 engine=ok`, games=1 expected present, openings matched B00, progress `restore_drill` marker present, engine bestmove `e2e4` depth=6 | 2409 ms | host namespace port 8793 (8792 occupied by TowerRPG), release `current` 0186760; no `--openings-dir` workaround needed; expected game `cd3cb0e9a7dc47f8a7588632b337f530`; evidence `agents/ops/artifacts/chess-trainer-wave3-redeploy-2026-12-30/restore-drill-host.txt` |
+| 2026-12-30 (migration path) | `pre-migration-v2-20261230T145915520755Z.db` schema v2 (sha256 `cc206f99...b005d`) | PASS: `integrity_check=ok tables=18`, `snapshot_schema=2 migrated_to=3`, `migration_backup=ok` (scratch pre-migration backup validated), `healthz=ok schema=3 engine=ok`, games/openings/progress/engine all ok | 5417 ms | host namespace port 8793, release `current` 0186760; proves restored v2 snapshot migrates cleanly to v3; evidence same `restore-drill-host.txt` |
 
-Re-run after Wave 2 API lands with a known progress record, game listing, opening lookup
-and engine analysis, and record the result. The 2026-12-30 drill did that with the seeded
-game `cd3cb0e9a7dc47f8a7588632b337f530` and progress event kind `restore_drill` marker
-`chess-t33-restore-20261230`; `--openings-dir` pointed at
-`~/projects/chess-trainer-release/shared/openings-tsv` (a-e TSVs only) because the live
-b1015b0 server returns HTTP 500 for opening lookup when `data/openings/index.json` is
-present (`server/openings.py:57-58` iterates numeric `rows` instead of `entries`; first
-TSV index build also takes ~20 s). `implementer` owns the fix; after it merges, re-flip
-the release and re-run the drill without `--openings-dir`.
+Re-run after any schema migration or release change with a known progress record, game
+listing, opening lookup and engine analysis, and record the result. The 2026-12-30 T3.4
+redeploy drills covered the seeded game `cd3cb0e9a7dc47f8a7588632b337f530` and progress
+event kind `restore_drill` marker `chess-t33-restore-20261230`. The v3 snapshot drill ran
+without `--openings-dir` because the 2026-12-30 `b1015b0` opening-loader defect is fixed
+on `0186760` (the earlier row is historical: `b1015b0` returned HTTP 500 when
+`data/openings/index.json` was present, so that drill used a TSV-only `--openings-dir`).
+The second drill restored the retained pre-migration v2 snapshot into scratch and proved
+the automatic v2 -> v3 migration creates and validates its own pre-migration backup.
 
 Real restore (incident or rollback): stop the service; copy the current DB aside with
 `cp -p`; copy the chosen snapshot to `~/.local/share/chess-trainer/chess.db`; remove stale
@@ -174,11 +188,15 @@ the drill against the restored state and record it.
 
 ## Limits and follow-ups
 
-- Host deploy 2026-12-30 is live on release `b1015b0`; `/healthz` is verified from the
-  host namespace. Second-LAN-device `/healthz` and a host reboot check remain operator
-  confirmations (the headless run cannot drive another device or reboot).
-- Known main defect: live opening lookup HTTP 500 + ~20 s first index build (see Restore
-  drill); `implementer` owns the `server/openings.py` fix. Workaround for the current
-  release is `CHESS_OPENINGS_DIR` pointing at a TSV-only directory.
-- Log rotation and off-host restic/age copy are documented operator steps, not timer units;
-  registry `projects.chess-trainer.services` is in the paired `Qwarkster/agents` PR.
+- Host redeploy 2026-12-30 is live on release `0186760` (schema v3); `/healthz`, deep LAN
+  smoke, backup and both restore drills are verified from the host namespace.
+  Second-LAN-device `/healthz` and a host reboot check remain operator confirmations (the
+  headless run cannot drive another device or reboot); exact commands are in
+  `docs/DEPLOY.md`.
+- The `b1015b0` opening-lookup defect (HTTP 500 + ~20 s TSV index build) is resolved on
+  `0186760` (`343bcc4` + #11): live lookup returns HTTP 200 in 0.172 s; the
+  `CHESS_OPENINGS_DIR` TSV-only workaround is no longer needed.
+- On this host port 8792 is occupied by `towerrpg.service`; use a free port such as 8793
+  for restore drills. Log rotation and off-host restic/age copy are documented operator
+  steps, not timer units; registry `projects.chess-trainer.services` is in the paired
+  `Qwarkster/agents` PR.
