@@ -54,7 +54,15 @@ def _read_rows(path: Path) -> list[dict]:
         except json.JSONDecodeError:
             return []
         if isinstance(payload, dict):
-            payload = payload.get("openings") or payload.get("rows") or []
+            for key in ("entries", "openings", "rows"):
+                candidate = payload.get(key)
+                if isinstance(candidate, list):
+                    payload = candidate
+                    break
+            else:
+                payload = []
+        if not isinstance(payload, list):
+            return []
         return [row for row in payload if isinstance(row, dict)]
     rows: list[dict] = []
     lines = text.splitlines()
@@ -97,6 +105,9 @@ class OpeningIndex:
     def _candidate_files(self) -> list[Path]:
         if not self.directory.is_dir():
             return []
+        index_path = self.directory / "index.json"
+        if index_path.is_file():
+            return [index_path]
         files = []
         for path in sorted(self.directory.iterdir()):
             if not path.is_file():
@@ -104,7 +115,7 @@ class OpeningIndex:
             name = path.name.lower()
             if name.endswith(".tsv") or name.endswith(".tsv.gz"):
                 files.append(path)
-            elif name in ("openings.json", "index.json"):
+            elif name == "openings.json":
                 files.append(path)
         return files
 
@@ -121,6 +132,39 @@ class OpeningIndex:
                 name = str(row.get("name") or row.get("Name") or "").strip()
                 pgn = str(row.get("pgn") or row.get("PGN") or "").strip()
                 if not eco or not name or not pgn:
+                    continue
+                precomputed = str(row.get("epd") or "").strip()
+                if precomputed:
+                    lines += 1
+                    try:
+                        ply = max(1, int(row.get("plies") or 1))
+                    except (TypeError, ValueError):
+                        ply = 1
+                    parts = precomputed.split()
+                    if len(parts) >= 4 and parts[3] != "-":
+                        try:
+                            precomputed = epd_key_from_board(
+                                Board(" ".join(parts[:4]) + " 0 1")
+                            )
+                        except InvalidFen:
+                            continue
+                    line_key = f"{eco}:{name}"
+                    candidate = {
+                        "eco": eco,
+                        "name": name,
+                        "ply": ply,
+                        "line_len": ply,
+                        "line": line_key,
+                    }
+                    current = index.get(precomputed)
+                    current_rank = (
+                        (current["ply"], current["line_len"], current["line"])
+                        if current is not None
+                        else None
+                    )
+                    rank = (candidate["ply"], candidate["line_len"], candidate["line"])
+                    if current_rank is None or rank < current_rank:
+                        index[precomputed] = candidate
                     continue
                 try:
                     game = parse_game(pgn)

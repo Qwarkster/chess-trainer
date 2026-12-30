@@ -6,6 +6,7 @@ import argparse
 import json
 import os
 import shutil
+import signal
 import sqlite3
 import sys
 import threading
@@ -61,6 +62,7 @@ from server.store import (
     open_store,
     utc_now,
 )
+from server.export_routes import register_export_routes
 from server.wave2_routes import register_wave2_routes
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -127,8 +129,9 @@ def _engine_health(engine: EngineManager | None) -> dict:
             "error": info.get("error"),
             "binary": info.get("binary"),
         }
-        if "pools" in info:
-            payload["pools"] = info["pools"]
+        for key in ("pools", "limits", "analysis_jobs"):
+            if key in info:
+                payload[key] = info[key]
         return payload
     binary = Path(os.environ.get("CHESS_ENGINE_PATH") or DEFAULT_ENGINE_PATH).expanduser()
     available = binary.is_file() and os.access(binary, os.X_OK)
@@ -441,6 +444,7 @@ def build_router() -> Router:
     router.add("GET", r"^/api/games/(?P<game_id>[A-Za-z0-9_-]+)$", _route_game_detail)
     router.add("GET", r"^/api/openings/lookup$", _route_openings_lookup)
     register_wave2_routes(router)
+    register_export_routes(router)
     return router
 
 
@@ -488,6 +492,10 @@ def _error_for(exc: BaseException) -> ApiError:
         return ApiError(400, "invalid_request", str(exc))
     if isinstance(exc, sqlite3.Error):
         return ApiError(500, "database_error", "database error")
+    if isinstance(exc, TimeoutError):
+        return ApiError(
+            408, "request_timeout", "request timed out", headers={"Connection": "close"}
+        )
     return ApiError(500, "internal_error", "internal server error")
 
 
@@ -495,6 +503,7 @@ class Handler(BaseHTTPRequestHandler):
     server_version = f"Tempo/{__version__}"
     sys_version = ""
     protocol_version = "HTTP/1.1"
+    timeout = 30
 
     def do_GET(self) -> None:  # noqa: N802 - stdlib naming
         self._handle("GET")
@@ -628,6 +637,7 @@ class Handler(BaseHTTPRequestHandler):
                 ProxyError,
                 StoreError,
                 sqlite3.Error,
+                TimeoutError,
             )
             if not isinstance(exc, known):
                 traceback.print_exc(file=sys.stderr)
@@ -646,6 +656,8 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header(name, value)
         self.send_header("Content-Type", response.content_type)
         self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("Referrer-Policy", "no-referrer")
+        self.send_header("X-Frame-Options", "DENY")
         if response.stream is not None:
             self.send_header("Connection", "close")
             self.end_headers()
@@ -706,6 +718,7 @@ def make_server(
     proxy_timeout: float = 10.0,
     lichess_token: str | None = None,
     chesscom_min_spacing: float = 0.12,
+    offline: bool | None = None,
 ) -> ChessHTTPServer:
     if data_dir is not None:
         root = Path(data_dir).expanduser()
@@ -747,6 +760,13 @@ def make_server(
             else PuzzleRepository(DATA_ROOT)
         )
         token = lichess_token if lichess_token is not None else os.environ.get("LICHESS_TOKEN")
+        if offline is None:
+            offline = os.environ.get("CHESS_OFFLINE", "").strip().lower() in (
+                "1",
+                "true",
+                "yes",
+                "on",
+            )
         proxy_kwargs = {
             "transport": proxy_transport,
             "clock": proxy_clock,
@@ -754,6 +774,7 @@ def make_server(
             "timeout": proxy_timeout,
             "lichess_token": token,
             "chesscom_min_spacing": chesscom_min_spacing,
+            "offline": bool(offline),
         }
         if proxy_allowed_hosts is not None:
             proxy_kwargs["allowed_hosts"] = proxy_allowed_hosts
@@ -788,6 +809,16 @@ def main(argv: list[str] | None = None) -> int:
         data_dir=args.data_dir,
         engine_path=args.engine_path,
     )
+    def _stop(signum, frame):  # noqa: ARG001 - signal handler signature
+        raise KeyboardInterrupt
+
+    for sig_name in ("SIGTERM", "SIGINT"):
+        sig = getattr(signal, sig_name, None)
+        if sig is not None:
+            try:
+                signal.signal(sig, _stop)
+            except (ValueError, OSError):
+                pass
     print(f"Tempo {__version__} listening on http://{args.host}:{args.port}", flush=True)
     try:
         httpd.serve_forever()

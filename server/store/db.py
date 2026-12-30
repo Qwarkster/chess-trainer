@@ -1,7 +1,8 @@
-"""SQLite WAL store for Tempo (schema v2, forward-only migrations)."""
+"""SQLite WAL store for Tempo (schema v3, forward-only migrations)."""
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import sqlite3
@@ -49,6 +50,7 @@ class Store(Wave2Mixin):
         self._migrations = MIGRATIONS if migrations is None else list(migrations)
         self._lock = threading.RLock()
         self.last_migration_backup: Path | None = None
+        self.last_migration_backup_sha256: str | None = None
         self.db_path.parent.mkdir(parents=True, exist_ok=True)
         self._conn = sqlite3.connect(
             str(self.db_path),
@@ -72,6 +74,20 @@ class Store(Wave2Mixin):
             self._conn.execute("PRAGMA foreign_keys = ON")
             self._conn.execute("PRAGMA synchronous = NORMAL")
 
+    def _has_table(self, name: str) -> bool:
+        row = self._conn.execute(
+            "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?", (name,)
+        ).fetchone()
+        return row is not None
+
+    @staticmethod
+    def _sha256_file(path: Path) -> str:
+        digest = hashlib.sha256()
+        with path.open("rb") as handle:
+            for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+                digest.update(chunk)
+        return digest.hexdigest()
+
     def _migrate(self) -> None:
         with self._lock:
             current = current_version(self._conn)
@@ -81,9 +97,23 @@ class Store(Wave2Mixin):
                     f"database schema_version {current} is newer than supported {latest}"
                 )
             pending = pending_migrations(self._conn, self._migrations)
+            backup_path = None
+            backup_sha = None
             if pending and current > 0 and self.db_path.exists() and self.db_path.stat().st_size > 0:
-                self._backup_before_migration(current)
-            run_migrations(self._conn, self._migrations)
+                backup_path = self._backup_before_migration(current)
+                backup_sha = self.last_migration_backup_sha256
+            result = run_migrations(self._conn, self._migrations)
+            if pending and self._has_table("maintenance_runs"):
+                self._record_maintenance(
+                    "migration",
+                    {
+                        "from_version": current,
+                        "to_version": result,
+                        "applied_versions": [version for version, _desc, _sql in pending],
+                        "backup": backup_path.name if backup_path is not None else None,
+                        "backup_sha256": backup_sha,
+                    },
+                )
 
     def _backup_before_migration(self, current: int) -> Path:
         backup_dir = self.db_path.parent / "backups"
@@ -93,7 +123,11 @@ class Store(Wave2Mixin):
         escaped = str(target).replace("'", "''")
         self._conn.execute(f"VACUUM INTO '{escaped}'")
         self._verify_migration_backup(target)
+        sha = self._sha256_file(target)
+        sidecar = target.with_name(target.name + ".sha256")
+        sidecar.write_text(f"{sha}  {target.name}\n", encoding="utf-8")
         self.last_migration_backup = target
+        self.last_migration_backup_sha256 = sha
         return target
 
     @staticmethod
@@ -152,6 +186,58 @@ class Store(Wave2Mixin):
     def schema_version(self) -> int:
         with self._lock:
             return current_version(self._conn)
+
+    # ------------------------------------------------------- maintenance log
+    def _record_maintenance(self, kind: str, detail: dict, occurred_at: str | None = None) -> None:
+        if kind not in ("migration", "backup", "restore", "export"):
+            raise StoreError(f"invalid maintenance kind: {kind!r}")
+        now = occurred_at or utc_now()
+        with self._write() as conn:
+            conn.execute(
+                "INSERT INTO maintenance_runs (kind, detail_json, occurred_at) VALUES (?, ?, ?)",
+                (kind, json.dumps(detail or {}, ensure_ascii=False, separators=(",", ":")), now),
+            )
+
+    def record_maintenance(self, kind: str, detail: dict | None = None, occurred_at: str | None = None) -> None:
+        with self._lock:
+            self._record_maintenance(kind, detail or {}, occurred_at=occurred_at)
+
+    def maintenance_history(self, *, kind: str | None = None, limit: int = 50) -> list[dict]:
+        if isinstance(limit, bool) or not isinstance(limit, int) or limit < 1 or limit > 500:
+            raise StoreError("limit must be an integer in 1..500")
+        with self._lock:
+            if not self._has_table("maintenance_runs"):
+                return []
+            if kind is None:
+                rows = self._conn.execute(
+                    "SELECT id, kind, detail_json, occurred_at FROM maintenance_runs "
+                    "ORDER BY occurred_at DESC, id DESC LIMIT ?",
+                    (limit,),
+                ).fetchall()
+            else:
+                rows = self._conn.execute(
+                    "SELECT id, kind, detail_json, occurred_at FROM maintenance_runs "
+                    "WHERE kind = ? ORDER BY occurred_at DESC, id DESC LIMIT ?",
+                    (kind, limit),
+                ).fetchall()
+        out = []
+        for row in rows:
+            try:
+                detail = json.loads(row["detail_json"] or "{}")
+            except (TypeError, ValueError):
+                detail = {}
+            out.append(
+                {
+                    "id": row["id"],
+                    "kind": row["kind"],
+                    "detail": detail,
+                    "occurred_at": row["occurred_at"],
+                }
+            )
+        return out
+
+    def migration_history(self, *, limit: int = 50) -> list[dict]:
+        return self.maintenance_history(kind="migration", limit=limit)
 
     # ---------------------------------------------------------------- games
     def _game_row(self, row: sqlite3.Row) -> dict:

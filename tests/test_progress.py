@@ -137,7 +137,7 @@ class ProgressAggregateTests(unittest.TestCase):
         p2 = self.repo.get("p2")
         record_attempt(self.store, p1, solved=True, moves_played=["a1a8"], occurred_at="2026-12-25T12:00:00Z")
         record_attempt(self.store, p2, solved=False, moves_played=["e7e5"], occurred_at="2026-12-29T12:00:00Z")
-        rep = create_repertoire(self.store, color="white", name="Line", moves=["e2e4", "e7e5", "g1f3"])
+        rep = create_repertoire(self.store, color="white", name="Line", moves=["e2e4", "e7e5", "g1f3"], now=NOW)
         review_card(self.store, rep["cards"][0]["id"], "good", now="2026-12-29T12:00:00Z")
         review_card(self.store, rep["cards"][1]["id"], "again", now="2026-12-29T12:00:00Z")
 

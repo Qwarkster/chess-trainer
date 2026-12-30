@@ -33,7 +33,9 @@ DEFAULT_PLAY_DEPTH = 12
 DEFAULT_ANALYSIS_DEPTH = 18
 DEFAULT_PLAY_QUEUE = 4
 DEFAULT_ANALYSIS_QUEUE = 4
+MAX_POOL_QUEUE = 64
 MAX_ANALYSIS_JOBS = 256
+MAX_ANALYSIS_EVENTS = 8192
 
 ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_ENGINE_PATH = ROOT / "vendor" / "stockfish" / "stockfish"
@@ -65,26 +67,48 @@ class _EnginePool:
     """Single FIFO worker owning one persistent UCIEngine."""
 
     def __init__(self, name: str, factory, max_queue: int) -> None:
+        if isinstance(max_queue, bool) or not isinstance(max_queue, int) or max_queue < 1 or max_queue > MAX_POOL_QUEUE:
+            raise EngineOptionError(f"{name} queue size must be an integer in 1..{MAX_POOL_QUEUE}")
         self.name = name
         self.factory = factory
+        self.max_queue = max_queue
         self._queue: queue.Queue = queue.Queue(maxsize=max_queue)
         self._lock = threading.Lock()
         self._engine: UCIEngine | None = None
         self._active_engine: UCIEngine | None = None
         self._busy = False
         self._closed = False
+        self._stats = {
+            "submitted": 0,
+            "completed": 0,
+            "failed": 0,
+            "cancelled": 0,
+            "rejected": 0,
+            "total_ms": 0.0,
+            "last_ms": None,
+        }
         self._worker = threading.Thread(target=self._run, name=f"engine-pool-{name}", daemon=True)
         self._worker.start()
 
     def submit(self, fn, *args, **kwargs) -> concurrent.futures.Future:
-        if self._closed:
-            raise EngineUnavailableError("engine pool is closed")
         future: concurrent.futures.Future = concurrent.futures.Future()
-        try:
-            self._queue.put_nowait((future, fn, args, kwargs))
-        except queue.Full as exc:
-            raise EngineBusyError(f"{self.name} engine queue is full") from exc
+        with self._lock:
+            if self._closed:
+                raise EngineUnavailableError("engine pool is closed")
+            try:
+                self._queue.put_nowait((future, fn, args, kwargs))
+            except queue.Full as exc:
+                self._stats["rejected"] += 1
+                raise EngineBusyError(f"{self.name} engine queue is full (limit {self.max_queue})") from exc
+            self._stats["submitted"] += 1
         return future
+
+    def _record(self, key: str, elapsed_ms: float | None = None) -> None:
+        with self._lock:
+            self._stats[key] += 1
+            if elapsed_ms is not None:
+                self._stats["last_ms"] = round(elapsed_ms, 1)
+                self._stats["total_ms"] += elapsed_ms
 
     def _run(self) -> None:
         while True:
@@ -98,8 +122,10 @@ class _EnginePool:
                 self._queue.task_done()
                 return
             future, fn, args, kwargs = item
+            started = time.monotonic()
             try:
                 if future.cancelled():
+                    self._record("cancelled")
                     continue
                 engine = self._engine
                 if engine is None:
@@ -109,9 +135,15 @@ class _EnginePool:
                     self._active_engine = engine
                     self._busy = True
                 result = fn(engine, *args, **kwargs)
-                if not future.cancelled():
+                elapsed_ms = (time.monotonic() - started) * 1000.0
+                if future.cancelled():
+                    self._record("cancelled", elapsed_ms)
+                else:
                     future.set_result(result)
+                    self._record("completed", elapsed_ms)
             except BaseException as exc:  # noqa: BLE001 - delivered to caller
+                elapsed_ms = (time.monotonic() - started) * 1000.0
+                self._record("failed", elapsed_ms)
                 if not future.cancelled():
                     future.set_exception(exc)
             finally:
@@ -130,45 +162,78 @@ class _EnginePool:
         with self._lock:
             engine = self._engine
             busy = self._busy
-        engine_health = engine.health() if engine is not None else None
+            stats = dict(self._stats)
+            engine_snapshot = engine.health() if engine is not None else None
+            stats["avg_ms"] = (
+                round(stats["total_ms"] / stats["completed"], 1)
+                if stats["completed"]
+                else None
+            )
+            stats.pop("total_ms", None)
         return {
             "pool": self.name,
+            "max_queue": self.max_queue,
             "queued": self._queue.qsize(),
             "busy": busy,
             "worker_alive": self._worker.is_alive(),
-            "engine": engine_health,
+            "engine": engine_snapshot,
+            "stats": stats,
         }
 
-    def close(self) -> None:
-        self._closed = True
-        engine = self._engine
-        if engine is not None:
-            try:
-                engine.quit()
-            except Exception:  # noqa: BLE001 - best effort shutdown
-                pass
-        # Reject anything still queued/waiting.
+    def _drain_pending(self) -> None:
         while True:
             try:
                 item = self._queue.get_nowait()
             except queue.Empty:
-                break
+                return
             if item is None:
                 continue
             future = item[0]
             if not future.done():
                 future.set_exception(EngineUnavailableError("engine pool closed"))
             self._queue.task_done()
+
+    def close(self) -> None:
+        with self._lock:
+            if self._closed and not self._worker.is_alive():
+                return
+            self._closed = True
+        self._drain_pending()
+        self.stop_active()
+        engine = self._engine
+        # Give a graceful stop a moment; then quit the engine to unblock any
+        # in-flight search before waiting for the worker to exit.
+        self._worker.join(timeout=1.5)
+        if engine is not None:
+            try:
+                engine.quit()
+            except Exception:  # noqa: BLE001 - best effort shutdown
+                pass
         self._worker.join(timeout=3.0)
+        if engine is not None and engine.alive:
+            try:
+                engine.quit()
+            except Exception:  # noqa: BLE001 - best effort shutdown
+                pass
+        self._drain_pending()
 
 
 class AnalysisJob:
     """An analysis request with a replayable event stream (info/bestmove/error)."""
 
-    def __init__(self, analysis_id: str, params: dict) -> None:
+    def __init__(
+        self,
+        analysis_id: str,
+        params: dict,
+        *,
+        max_events: int = MAX_ANALYSIS_EVENTS,
+    ) -> None:
         self.id = analysis_id
         self.params = params
         self.events: list[dict] = []
+        self.max_events = max(1, int(max_events))
+        self._event_offset = 0
+        self.dropped_events = 0
         self.done = False
         self.cancelled = False
         self.created_at = time.monotonic()
@@ -190,11 +255,19 @@ class AnalysisJob:
             self._state = "running"
             self._engine = engine
 
+    def _trim_events_locked(self) -> None:
+        overflow = len(self.events) - self.max_events
+        if overflow > 0:
+            del self.events[:overflow]
+            self._event_offset += overflow
+            self.dropped_events += overflow
+
     def publish(self, event: dict) -> None:
         with self._cond:
             if self.done:
                 return
             self.events.append(event)
+            self._trim_events_locked()
             if event.get("type") in ("bestmove", "error"):
                 self.done = True
             self._cond.notify_all()
@@ -210,6 +283,7 @@ class AnalysisJob:
                 self.events.append(
                     {"type": "error", "code": "cancelled", "message": "analysis cancelled"}
                 )
+                self._trim_events_locked()
                 self.done = True
                 self._cond.notify_all()
                 return True
@@ -222,10 +296,14 @@ class AnalysisJob:
         idx = 0
         while True:
             with self._cond:
-                while idx >= len(self.events) and not self.done:
+                if idx < self._event_offset:
+                    idx = self._event_offset
+                while idx >= self._event_offset + len(self.events) and not self.done:
                     self._cond.wait(timeout=1.0)
-                if idx < len(self.events):
-                    event = self.events[idx]
+                    if idx < self._event_offset:
+                        idx = self._event_offset
+                if idx < self._event_offset + len(self.events):
+                    event = self.events[idx - self._event_offset]
                     idx += 1
                 elif self.done:
                     return
@@ -263,9 +341,10 @@ class EngineManager:
         self.stop_grace = float(stop_grace)
         self._analyses: dict[str, AnalysisJob] = {}
         self._analyses_lock = threading.Lock()
+        self._closed = False
 
-        self._play_pool = _EnginePool("play", self._make_engine, int(play_queue))
-        self._analysis_pool = _EnginePool("analysis", self._make_engine, int(analysis_queue))
+        self._play_pool = _EnginePool("play", self._make_engine, play_queue)
+        self._analysis_pool = _EnginePool("analysis", self._make_engine, analysis_queue)
 
     @staticmethod
     def _default_binary() -> Path:
@@ -306,6 +385,9 @@ class EngineManager:
                 if engine_health.get("error"):
                     error = engine_health["error"]
                     break
+        with self._analyses_lock:
+            active_jobs = sum(1 for job in self._analyses.values() if not job.is_done())
+            tracked_jobs = len(self._analyses)
         return {
             "ok": available,
             "available": available,
@@ -315,6 +397,15 @@ class EngineManager:
             "hash_mb": self.hash_mb,
             "restarts": restarts,
             "error": error,
+            "limits": {
+                "threads_max": 2,
+                "hash_mb_max": 256,
+                "play_queue": self._play_pool.max_queue,
+                "analysis_queue": self._analysis_pool.max_queue,
+                "max_analysis_jobs": MAX_ANALYSIS_JOBS,
+                "max_analysis_events": MAX_ANALYSIS_EVENTS,
+            },
+            "analysis_jobs": {"active": active_jobs, "tracked": tracked_jobs},
             "pools": {"play": play, "analysis": analysis},
         }
 
@@ -523,8 +614,13 @@ class EngineManager:
 
     # ---------------------------------------------------------------- close
     def close(self) -> None:
-        self._play_pool.close()
-        self._analysis_pool.close()
+        if self._closed:
+            return
+        self._closed = True
+        try:
+            self._play_pool.close()
+        finally:
+            self._analysis_pool.close()
         with self._analyses_lock:
             jobs = list(self._analyses.values())
         for job in jobs:

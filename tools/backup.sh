@@ -240,6 +240,21 @@ if not integrity_ok(tmp):
     tmp.unlink(missing_ok=True)
     print(f"backup: integrity_check failed on snapshot: {tmp}", file=sys.stderr)
     sys.exit(1)
+try:
+    snap_conn = sqlite3.connect(f"file:{tmp}?mode=ro", uri=True, timeout=30)
+    try:
+        row = snap_conn.execute("SELECT value FROM meta WHERE key = 'schema_version'").fetchone()
+    finally:
+        snap_conn.close()
+except sqlite3.Error as exc:
+    tmp.unlink(missing_ok=True)
+    print(f"backup: cannot read schema_version from snapshot: {exc}", file=sys.stderr)
+    sys.exit(1)
+if row is None:
+    tmp.unlink(missing_ok=True)
+    print("backup: snapshot has no meta.schema_version", file=sys.stderr)
+    sys.exit(1)
+schema_version = str(row[0])
 os.chmod(tmp, 0o600)
 os.replace(tmp, target)
 snap_sha = sha256_file(target)
@@ -268,7 +283,7 @@ for directory in (backup_dir, second_dir):
 
 size = target.stat().st_size
 print(
-    f"snapshot={target} size={size} sha256={snap_sha} integrity=ok "
+    f"snapshot={target} size={size} sha256={snap_sha} integrity=ok schema_version={schema_version} "
     f"retention={keep_daily}d/{keep_weekly}w/{keep_monthly}m kept={kept} pruned={pruned} "
     f"second={second_target} second_sha256={second_sha} second_integrity=ok"
 )

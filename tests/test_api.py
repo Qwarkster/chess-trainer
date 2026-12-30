@@ -135,7 +135,7 @@ class HealthAndStaticTests(ApiTestCase):
         self.assertEqual(payload["status"], "ok")
         self.assertIn("version", payload)
         self.assertEqual(payload["db"], "ready")
-        self.assertEqual(payload["db_detail"]["schema_version"], 2)
+        self.assertEqual(payload["db_detail"]["schema_version"], 3)
         self.assertEqual(payload["db_detail"]["journal_mode"].lower(), "wal")
         self.assertTrue(payload["db_detail"]["foreign_keys"])
         engine = payload["engine"]

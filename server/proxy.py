@@ -267,6 +267,7 @@ class ProxyService:
         lichess_token: str | None = None,
         chesscom_min_spacing: float = CHESSCOM_MIN_SPACING,
         user_agent: str = USER_AGENT,
+        offline: bool = False,
     ) -> None:
         self.store = store
         self.allowed_hosts = frozenset(h.lower() for h in allowed_hosts)
@@ -278,6 +279,7 @@ class ProxyService:
         self.lichess_token = lichess_token
         self.chesscom_min_spacing = float(chesscom_min_spacing)
         self.user_agent = user_agent
+        self.offline = bool(offline)
         self._backoff_until: dict[str, datetime] = {}
         self._last_network: dict[str, float] = {}
         self._monotonic = time.monotonic
@@ -343,6 +345,20 @@ class ProxyService:
             }
         stale_payload = None
         stale_meta = None
+        if self.offline:
+            if allow_stale and cached is not None:
+                payload = cached["payload"]
+                if isinstance(payload, dict) and "text" in payload and not parse_json:
+                    stale_payload = payload["text"]
+                else:
+                    stale_payload = payload
+                return stale_payload, {
+                    "stale": True,
+                    "from_cache": True,
+                    "fetched_at": cached["fetched_at"],
+                    "error": {"code": "offline", "message": "offline mode is enabled"},
+                }
+            raise ProxyUnavailable("offline mode is enabled", code="offline")
         if cached is not None:
             payload = cached["payload"]
             if isinstance(payload, dict) and "text" in payload and not parse_json:
@@ -598,7 +614,7 @@ class ProxyService:
             return {
                 "source": source,
                 "available": False,
-                "reason": "unavailable",
+                "reason": "offline" if exc.code == "offline" else "unavailable",
                 "error": {"code": exc.code, "message": str(exc)},
                 "opening": None,
                 "white": 0,
@@ -727,6 +743,8 @@ class ProxyService:
                 reason = "rate_limited"
             elif isinstance(exc, ProxyUnauthorized):
                 reason = "auth_required"
+            elif exc.code == "offline":
+                reason = "offline"
             else:
                 reason = "unavailable"
         if engine_fallback is not None:

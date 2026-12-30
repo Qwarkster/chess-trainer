@@ -198,7 +198,7 @@ class ToolboxApiTests(unittest.TestCase):
         self.assertEqual(info["app"]["licence"], "GPL-3.0-or-later")
         self.assertTrue(info["engine"]["available"])
         self.assertEqual(info["engine"]["licence"], "GPL-3.0-or-later")
-        self.assertEqual(info["data"]["schema_version"], 2)
+        self.assertEqual(info["data"]["schema_version"], 3)
         self.assertIsNotNone(info["data"]["db_bytes"])
         self.assertTrue(info["data"]["openings"]["available"])
         self.assertTrue(info["data"]["puzzles"]["available"])

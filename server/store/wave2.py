@@ -457,13 +457,14 @@ class Wave2Mixin:
         cards: list[dict] | None = None,
         eco: str | None = None,
         notes: str | None = None,
+        now: str | None = None,
     ) -> dict:
         if color not in ("white", "black"):
             raise StoreError("color must be 'white' or 'black'")
         name = _require_str(name, "name", max_len=200)
         notes = None if notes is None else _require_str(notes, "notes", max_len=MAX_NOTE, allow_empty=True)
         moves_str = " ".join(moves_uci)
-        now = _now()
+        now = _now() if now is None else _require_str(now, "now", max_len=64)
         with self._write() as conn:
             cur = conn.execute(
                 """

@@ -39,6 +39,7 @@ from server.puzzles import (
     replay_solution,
 )
 from server.repertoire import RepertoireError, drill_stats, iso_utc, review_card, schedule_review
+from server.store import latest_version
 from server.store.errors import StoreError
 
 
@@ -721,23 +722,9 @@ def _route_progress_summary(req: Request) -> Response:
 
 
 def _route_progress_export(req: Request) -> Response:
-    state = _state(req)
-    fmt = (req.query_one("format") or "json").lower()
-    try:
-        summary = _progress_summary(state, req)
-        content_type, text = export_summary(
-            summary, fmt, store=state.store, tz_offset_minutes=summary["timezone_offset_minutes"]
-        )
-    except ProgressError as exc:
-        raise ApiError(400, "invalid_request", str(exc)) from exc
-    stamp = date.today().isoformat()
-    filename = f"tempo-progress-{stamp}.{fmt}"
-    return Response(
-        status=200,
-        body=text.encode("utf-8"),
-        content_type=content_type,
-        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
-    )
+    from server.export_routes import _route_export_progress
+
+    return _route_export_progress(req)
 
 
 def _route_progress_event(req: Request) -> Response:
@@ -873,6 +860,8 @@ def _import_pgn_text(state, pgn_text: str, *, source: str, source_url: str | Non
 
 
 def _map_proxy_error(exc: ProxyError) -> ApiError:
+    if exc.code == "offline":
+        return ApiError(503, "offline", str(exc))
     if isinstance(exc, ProxyRateLimited):
         seconds = int(round(exc.retry_after_seconds))
         return ApiError(
@@ -1196,6 +1185,12 @@ def _backup_inventory(root: Path) -> dict:
                 .isoformat(timespec="milliseconds")
                 .replace("+00:00", "Z"),
             }
+            sidecar = path.with_name(path.name + ".sha256")
+            try:
+                if sidecar.is_file():
+                    item["sha256"] = sidecar.read_text(encoding="utf-8").split()[0]
+            except (OSError, IndexError):
+                pass
             if path.name.startswith("pre-migration-"):
                 pre_migration.append(item)
             elif path.name.startswith("chess-"):
@@ -1256,8 +1251,12 @@ def _route_toolbox_info(req: Request) -> Response:
                 "db_path": str(db_path),
                 "db_bytes": db_bytes,
                 "schema_version": db_health.get("schema_version"),
+                "schema_version_supported": latest_version(),
                 "journal_mode": db_health.get("journal_mode"),
-                "backups": _backup_inventory(Path(state.data_root)),
+                "backups": {
+                    **_backup_inventory(Path(state.data_root)),
+                    "migration_history": state.store.migration_history(limit=20),
+                },
                 "openings": {"available": bool(openings_files), "files": openings_files},
                 "puzzles": {"available": bool(puzzle_files), "files": puzzle_files},
             },

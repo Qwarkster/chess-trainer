@@ -69,7 +69,11 @@ def origin_host(origin: str | None) -> str | None:
         return None
     if parts.path not in ("", "/") or parts.query or parts.fragment:
         return None
-    if parts.port is not None and not (0 < parts.port < 65536):
+    try:
+        port = parts.port
+    except ValueError:
+        return None
+    if port is not None and not (0 < port < 65536):
         return None
     host = parts.hostname
     return host.lower() if host else None
