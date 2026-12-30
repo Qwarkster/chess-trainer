@@ -7,7 +7,10 @@ Status: current (Wave 3 T3.4 redeploy finalized) | Owner: `ops` | Date: 2026-12-
 Day-2 operations for the Tempo LAN service on the home host: health checks, service
 control, file logs, daily backups, restore drill, rollback, port/firewall and the LAN
 trust boundary. Live release `0186760` (`current` symlink, schema v3) runs as
-`chess-trainer.service` on `192.168.100.204:8791`; state under
+`chess-trainer.service` bound to `0.0.0.0:8791` (all IPv4 interfaces; `CHESS_HOST=0.0.0.0`)
+with host allowlist `localhost,127.0.0.1,::1,192.168.100.204,powerdesk.local,powerdesk`
+(`CHESS_ALLOWED_HOSTS` in the unit). Reachable at `http://192.168.100.204:8791`,
+`http://powerdesk.local:8791` and `http://powerdesk:8791`; state under
 `~/.local/share/chess-trainer`; no public endpoint and no router port-forward.
 
 ## Health and status
@@ -18,6 +21,8 @@ Run on the host:
 tools/probe-env.sh
 tools/lan-smoke.sh --host 192.168.100.204 --port 8791
 curl --noproxy '*' -fsS http://192.168.100.204:8791/healthz
+curl --noproxy '*' -fsS http://powerdesk.local:8791/healthz
+curl --noproxy '*' -fsS http://powerdesk:8791/healthz
 systemctl --user status chess-trainer.service --no-pager
 systemctl --user list-timers chess-trainer-backup.timer --no-pager
 tail -n 100 ~/.local/share/chess-trainer/logs/chess-trainer.log
@@ -26,19 +31,26 @@ systemd-run --user --wait --pipe --collect /bin/systemctl --user status chess-tr
 systemd-run --user --wait --pipe --collect tools/lan-smoke.sh --host 192.168.100.204 --port 8791
 ```
 
-From a second LAN device (phone/laptop): `curl -fsS http://192.168.100.204:8791/healthz`.
+From a second LAN device (phone/laptop): `curl -fsS http://powerdesk.local:8791/healthz`
+or `curl -fsS http://192.168.100.204:8791/healthz` (use the literal hostname/IP; a device
+that cannot resolve `powerdesk` needs DNS/mDNS or the LAN IP).
 Expected `/healthz`: `{"status":"ok","db":"ready","db_detail":{"schema_version":3,...},
 "engine":{"ok":true,...}}`.
 Host check 2026-12-30 after the T3.4 redeploy: `PASS lan-smoke: GET
 http://192.168.100.204:8791/healthz status=200 latency_ms=2 version=0.1.0 db=ready
-schema=3 engine=ok (0 warnings)`, listener `192.168.100.204:8791`; `--deep` all PASS
-(toolbox schema=3, games total=1, `tempo.games.v1` export, `tempo.progress.v1` export);
-live `/api/openings/lookup?play=e4` HTTP 200 `matched=true` in 0.172 s. The headless agent
-run cannot drive a second physical device or reboot the host, so the second-device curl
-and reboot check are the operator confirmation steps recorded in `docs/DEPLOY.md`.
+schema=3 engine=ok (0 warnings)`; `--deep` all PASS (toolbox schema=3, games total=1,
+`tempo.games.v1` export, `tempo.progress.v1` export); live `/api/openings/lookup?play=e4`
+HTTP 200 `matched=true` in 0.172 s. After the hostname-access change (same day) the
+listener is `0.0.0.0:8791`, `Host: powerdesk.local:8791` and `Host: powerdesk:8791` both
+return `/healthz` 200, and `lan-smoke.sh --host 192.168.100.204 --port 8791 --deep`
+passes with a wildcard-listener PASS. The headless agent run cannot drive a second
+physical device or reboot the host, so the second-device curl and reboot check are the
+operator confirmation steps recorded in `docs/DEPLOY.md`.
 `lan-smoke.sh` fails on non-200, status != ok, `db` missing/error, `engine.ok=false`, or a
-listener visible to `ss` that does not match the explicit `HOST:PORT` bind; on a second
-device `ss` sees no local listener and warns only. `probe-env.sh` exits 0 only when
+listener visible to `ss` that is neither the exact `HOST:PORT` bind nor a wildcard
+listener on `PORT` (`0.0.0.0:PORT`; the deployed unit binds `0.0.0.0:8791` so
+`powerdesk`, `powerdesk.local` and the LAN IP all answer). On a second device `ss` sees no
+local listener and warns only. `probe-env.sh` exits 0 only when
 python3, node, cached Chromium, a free port, a writable state dir, the Stockfish binary
 (`uciok`/`readyok`) and linger are healthy.
 
@@ -158,15 +170,24 @@ the drill against the restored state and record it.
   and restore it before rolling back code that changed the schema.
 - Port: 8791 selected 2026-12-29 (free in host `ss -ltn`; fallback 8791-8799 via
   `tools/probe-env.sh`); update the unit env and the Wave 3 registry entry if changed.
-  Bind is explicit `192.168.100.204:8791`, not `0.0.0.0`.
+  Bind is `0.0.0.0:8791` (wildcard IPv4, host `ss -ltn` 2026-12-30) so the loopback
+  name `powerdesk` (127.0.1.1 via `/etc/hosts`), mDNS `powerdesk.local`
+  (192.168.100.204) and the LAN IP all answer. The Host/Origin allowlist is
+  `localhost,127.0.0.1,::1,192.168.100.204,powerdesk.local,powerdesk`; any other Host gets
+  `403 forbidden_host`. A wildcard bind also listens on `tailscale0` (100.65.125.62);
+  that is a private tailnet interface, not a public endpoint, and an unlisted Host such as
+  the raw tailnet IP is rejected.
 - No public exposure: no router port-forward, no DMZ, no Tailscale Funnel, no public
   reverse proxy. Any device on `192.168.100.0/24` can use the unauthenticated trainer;
-  LAN scope is not authentication. UFW 2026-12-30 check: `/etc/ufw/ufw.conf` has
-  `ENABLED=no`; `ufw.service` is `enabled` and `active (exited)` (oneshot) but rules need
+  LAN scope is not authentication. Firewall finding 2026-12-30 (ops audit
+  `agents/ops/artifacts/powerdesk-ufw-lan-audit-2026-12-29.md`): `/etc/ufw/ufw.conf` has
+  `ENABLED=no`, so UFW is inactive and was not the cause of either LAN failure;
+  `ufw.service` is `enabled` and `active (exited)` (oneshot) but rules need
   `sudo ufw status verbose` (not readable from the agent sandbox). If UFW is enabled,
-  allow SSH first, then `192.168.100.0/24 -> 8791/tcp` only (operator, sudo); the service
-  binds the explicit LAN IP, not `0.0.0.0`. See org artifact `art-20261229-bbcf21` and
-  `docs/tailscale-runbook.md` in `Qwarkster/agents`, plus `docs/DEPLOY.md`.
+  allow SSH first, then `192.168.100.0/24 -> 8791/tcp` only (operator, sudo); with the
+  `0.0.0.0` bind, also decide whether to allow tailnet or restrict to the LAN subnet.
+  See org artifact `art-20261229-bbcf21` and `docs/tailscale-runbook.md` in
+  `Qwarkster/agents`, plus `docs/DEPLOY.md`.
 - Linger: `loginctl show-user dave -p Linger` must be `yes` (observed `Linger=yes`
   2026-12-29; operator runs `loginctl enable-linger dave` if no) so the user service
   survives logout and reboot.
@@ -184,12 +205,20 @@ the drill against the restored state and record it.
   `ReadWritePaths`; run `tools/backup.sh --dry-run` first.
 - Sandbox cannot reach the systemd user bus: use
   `systemd-run --user --wait --pipe --collect <cmd>` or operator host steps; never sudo.
+- `403 forbidden_host` on `/healthz` or POSTs: the request Host/Origin name is not in
+  `CHESS_ALLOWED_HOSTS`; add it to the unit env, `systemctl --user daemon-reload`,
+  restart the service, and re-test with `curl -H 'Host: <name>'`.
+- `powerdesk:8791` connection refused while `192.168.100.204:8791` works: the host
+  resolves `powerdesk` to `127.0.1.1` (`/etc/hosts`), so a bind to the single LAN IP
+  never accepts it; use `CHESS_HOST=0.0.0.0` (deployed) or test with the IP/`.local`.
 - No GitHub Actions: no `.github/workflows/`; local test evidence in PR bodies.
 
 ## Limits and follow-ups
 
 - Host redeploy 2026-12-30 is live on release `0186760` (schema v3); `/healthz`, deep LAN
-  smoke, backup and both restore drills are verified from the host namespace.
+  smoke, backup and both restore drills are verified from the host namespace. The
+  hostname-access fix (`0.0.0.0` bind + `powerdesk.local`/`powerdesk` allowlist) is
+  applied to the host unit and verified with `curl` and `lan-smoke.sh --deep`.
   Second-LAN-device `/healthz` and a host reboot check remain operator confirmations (the
   headless run cannot drive another device or reboot); exact commands are in
   `docs/DEPLOY.md`.

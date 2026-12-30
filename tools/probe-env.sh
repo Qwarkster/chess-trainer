@@ -6,7 +6,7 @@ IFS=$'\n\t'
 SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 REPO_ROOT=$(cd "$SCRIPT_DIR/.." && pwd)
 
-CHESS_HOST="${CHESS_HOST:-192.168.100.204}"
+CHESS_HOST="${CHESS_HOST:-0.0.0.0}"
 PORT_FIXED=0
 if [ -n "${CHESS_PORT:-}" ]; then PORT_FIXED=1; fi
 CHESS_PORT="${CHESS_PORT:-8791}"

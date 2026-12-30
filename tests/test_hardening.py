@@ -820,6 +820,40 @@ class MigrationRestoreAndLanSmokeTests(unittest.TestCase):
         self.assertNotEqual(strict.returncode, 0)
         self.assertIn("FAIL", strict.stdout)
 
+    def test_lan_smoke_accepts_wildcard_listener(self) -> None:
+        script = str(ROOT / "tools" / "lan-smoke.sh")
+        srv = Wave2ServerFixture()
+        self.addCleanup(srv.close)
+        fake_bin = tempfile.TemporaryDirectory()
+        self.addCleanup(fake_bin.cleanup)
+        fake_ss = Path(fake_bin.name) / "ss"
+        fake_ss.write_text(
+            "#!/bin/sh\n"
+            "printf 'State Recv-Q Send-Q Local Address:Port Peer Address:PortProcess\\n'\n"
+            f"printf 'LISTEN 0 5 0.0.0.0:{srv.port} 0.0.0.0:*\\n'\n",
+            encoding="utf-8",
+        )
+        fake_ss.chmod(0o755)
+        env = dict(os.environ)
+        env["PATH"] = fake_bin.name + os.pathsep + env.get("PATH", "")
+        smoke = subprocess.run(
+            [
+                "bash",
+                script,
+                "--host",
+                "127.0.0.1",
+                "--port",
+                str(srv.port),
+            ],
+            capture_output=True,
+            text=True,
+            timeout=30,
+            env=env,
+        )
+        self.assertEqual(smoke.returncode, 0, smoke.stderr + "\n" + smoke.stdout)
+        self.assertIn("PASS  bind: wildcard listener", smoke.stdout)
+        self.assertIn("PASS lan-smoke", smoke.stdout)
+
     def test_lan_smoke_fails_when_server_unreachable(self) -> None:
         port = free_port()
         result = subprocess.run(
