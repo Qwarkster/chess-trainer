@@ -48,6 +48,10 @@ None committed. `.env.example` lists variables; real values live in the org's
 
 ## Next
 
-Wave 1 is merged (`3dc54fc` Wave 1A, `2a6286e` Wave 1B); Wave 2 (full trainer, data,
-remaining 3D) follows `docs/PLAN.md` §6.2. Current stack, commands and limits are in
-`notes/OVERVIEW.md`.
+Waves 1–3 are merged on `main` through `0df3a23` (2026-12-30): rules/engine/store/API,
+the full trainer (Dashboard, Play 2D/3D, Analysis, Puzzles, Openings, Library, Tools,
+Settings, About), CC0 data subsets, schema v3 hardening/exports, and the host deploy
+with backup/restore runbook. Final independent QA (T3.4) is recorded in
+`docs/ACCESSIBILITY-AUDIT.md`; current stack, commands, deploy state and follow-ups are
+in `notes/OVERVIEW.md`. Optional deferred items (PWA/Tailscale, restic offsite,
+6-piece Syzygy) remain non-blocking per `docs/PLAN.md` §9.

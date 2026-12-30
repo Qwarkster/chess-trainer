@@ -1,16 +1,19 @@
-# chess-trainer (Tempo) — art and provenance (skeleton)
+# chess-trainer (Tempo) — art and provenance
 
-Status: Wave 1 artwork and assets are in the tree with machine-readable provenance;
-remaining art/3D work lands in Wave 2–3. Policy: everything in `web/assets/` is either
-original to this project (GPL-3.0-or-later) or permissively/OFL licensed with licence
-text and provenance recorded. No remote fonts/images; assets load locally from `/assets`.
+Status: final for the Wave 3 tree (verified 2026-12-30 at `0df3a23` during T3.4 final
+QA). All artwork, 3D models, fonts, icons and vendored libraries are in the tree with
+machine-readable provenance. Policy: everything in `web/assets/` is either original to
+this project (GPL-3.0-or-later) or permissively/OFL licensed with licence text and
+provenance recorded. No remote fonts/images; assets load locally from `/assets`.
 
 ## Canonical provenance record
 
 - `web/assets/manifest.json` (`schema: tempo.assets.v1`, generated 2026-12-29, source
-  package `agents/frontend/artifacts/chess-trainer-design`) records **115 entries** with
-  `path`, `kind`, `bytes`, `sha256`, `source` and `licence`. Verified at Wave 1
-  closeout: 0 missing files, 0 sha256/size mismatches.
+  package `agents/frontend/artifacts/chess-trainer-design`, file sha256
+  `715df9a18b6d76e278ae01e0b5783d4f57f2548fe19c6fcaa6c6a46d2be108bf`) records **115
+  entries** with `path`, `kind`, `bytes`, `sha256`, `source` and `licence`. Verified at
+  Wave 1 closeout and again at T3.4 final QA (2026-12-30, head `0df3a23`): 115 entries,
+  **0 missing files, 0 sha256/size mismatches**.
 - `web/assets/3d/pieces/build-report.json` records the 3D build tool, contract, per-piece
   bytes/sha256/triangles/vertices/bounds and script paths.
 - `NOTICE` records third-party components and licences for the repository as a whole.
@@ -27,7 +30,7 @@ print(f"{len(m['entries'])} entries, {len(bad)} mismatches", *bad)
 PY
 ```
 
-## Inventory (Wave 1)
+## Inventory (verified at final QA)
 
 | Kind | Count | Location | Licence | Provenance |
 |---|---|---|---|---|
@@ -60,13 +63,21 @@ No `assets/` top-level directory exists in Wave 1: the canonical manifest is
 6. Run `node --test web/test/assets.test.mjs` (and the full `node --test web/test/*.test.mjs`)
    after asset changes.
 
-## Open items (Wave 2–3 placeholders)
+## Verification at final QA (2026-12-30, head `0df3a23`)
 
-- Record the exact upstream commits/retrieval details for the OFL font files and
-  vendored libraries in the manifest/`NOTICE` if richer provenance is required (version
-  and licence files are already committed).
-- Wave 2–3 art: remaining 3D sets/board detail, textures if adopted, mockups/visual
-  baselines, and source-script snapshots referenced from `build-report.json` (currently
-  under the frontend agent artifact tree, not committed here).
+- `web/assets/manifest.json`: 115 entries (tokens 5, 2D pieces 13, icons 52, brand 7,
+  board themes 8, 3D models 8, fonts 4 + 4 licences, vendored libraries 9 + harness 3 +
+  markers 2) — 0 mismatches against files on disk.
+- The 70-state visual baseline covers all screens/themes, including the 3D board and
+  board-theme variants; see `docs/ACCESSIBILITY-AUDIT.md`.
+- `NOTICE` points at `web/assets/manifest.json` and `web/assets/3d/pieces/
+  build-report.json`; there is no top-level `assets/` directory.
+
+## Maintenance notes
+
 - Keep `web/assets/manifest.json` and `NOTICE` in sync if a top-level `assets/` path is
   ever introduced; do not duplicate provenance records.
+- If richer provenance is required, record exact upstream commits/retrieval details for
+  the OFL font files and vendored libraries (version and licence files are committed).
+- Source-script snapshots referenced from `build-report.json` remain under the frontend
+  agent artifact tree, not committed here.
