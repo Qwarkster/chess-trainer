@@ -1,4 +1,4 @@
-"""SQLite WAL persistence package (schema v1 + forward-only migrations)."""
+"""SQLite WAL persistence package (schema v2 + forward-only migrations)."""
 
 from .db import (
     DEFAULT_DB_NAME,

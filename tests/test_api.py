@@ -49,6 +49,8 @@ class ServerFixture:
             env = None
         if env:
             merged.update(env)
+        kwargs.setdefault("openings_dir", os.path.join(self.data_dir, "openings-empty"))
+        kwargs.setdefault("puzzles_path", os.path.join(self.data_dir, "puzzles-empty.csv.gz"))
         self.httpd = app.make_server(
             "127.0.0.1",
             0,
@@ -133,7 +135,7 @@ class HealthAndStaticTests(ApiTestCase):
         self.assertEqual(payload["status"], "ok")
         self.assertIn("version", payload)
         self.assertEqual(payload["db"], "ready")
-        self.assertEqual(payload["db_detail"]["schema_version"], 1)
+        self.assertEqual(payload["db_detail"]["schema_version"], 2)
         self.assertEqual(payload["db_detail"]["journal_mode"].lower(), "wal")
         self.assertTrue(payload["db_detail"]["foreign_keys"])
         engine = payload["engine"]
@@ -284,7 +286,8 @@ class HealthAndStaticTests(ApiTestCase):
         status, headers, payload = self.json_request("POST", "/healthz", {})
         self.assertEqual(status, 405)
         status, _, payload = self.json_request("DELETE", "/api/games/abc")
-        self.assertEqual(status, 405)
+        self.assertEqual(status, 404)
+        self.assertEqual(payload["error"]["code"], "game_not_found")
 
 
 class EngineApiTests(ApiTestCase):

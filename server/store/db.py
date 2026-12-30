@@ -1,4 +1,4 @@
-"""SQLite WAL store for Tempo (schema v1, forward-only migrations)."""
+"""SQLite WAL store for Tempo (schema v2, forward-only migrations)."""
 
 from __future__ import annotations
 
@@ -14,6 +14,7 @@ from pathlib import Path
 
 from server.chess.pgn import ParsedGame, game_sha256
 
+from .errors import GameAlreadyExists, StoreError
 from .migrations import (
     MIGRATIONS,
     SchemaError,
@@ -22,6 +23,7 @@ from .migrations import (
     pending_migrations,
     run_migrations,
 )
+from .wave2 import Wave2Mixin
 
 DEFAULT_DB_NAME = "chess.db"
 VALID_SOURCES = ("engine", "upload", "lichess", "chesscom")
@@ -39,21 +41,14 @@ def default_data_dir() -> Path:
     return Path.home() / ".local" / "share" / "chess-trainer"
 
 
-class StoreError(RuntimeError):
-    """Base error for store operations."""
-
-
-class GameAlreadyExists(StoreError):
-    """Raised if an insert collides with a unique sha256 (internal use)."""
-
-
-class Store:
+class Store(Wave2Mixin):
     """Thread-safe SQLite store with WAL, foreign keys and schema migrations."""
 
     def __init__(self, db_path: str | os.PathLike[str], *, migrations=None) -> None:
         self.db_path = Path(db_path)
         self._migrations = MIGRATIONS if migrations is None else list(migrations)
         self._lock = threading.RLock()
+        self.last_migration_backup: Path | None = None
         self.db_path.parent.mkdir(parents=True, exist_ok=True)
         self._conn = sqlite3.connect(
             str(self.db_path),
@@ -97,7 +92,21 @@ class Store:
         target = backup_dir / f"pre-migration-v{current}-{stamp}.db"
         escaped = str(target).replace("'", "''")
         self._conn.execute(f"VACUUM INTO '{escaped}'")
+        self._verify_migration_backup(target)
+        self.last_migration_backup = target
         return target
+
+    @staticmethod
+    def _verify_migration_backup(target: Path) -> None:
+        backup = sqlite3.connect(f"file:{target}?mode=ro", uri=True, timeout=30.0)
+        try:
+            rows = backup.execute("PRAGMA integrity_check").fetchall()
+        except sqlite3.Error as exc:
+            raise SchemaError(f"pre-migration backup failed integrity_check: {exc}") from exc
+        finally:
+            backup.close()
+        if rows != [("ok",)]:
+            raise SchemaError(f"pre-migration backup failed integrity_check: {rows!r}")
 
     @contextmanager
     def _write(self):

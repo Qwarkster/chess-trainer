@@ -1,0 +1,77 @@
+{
+  "pgn": "[Event \"Classification Fixture\"]\n[Site \"Local\"]\n[Date \"2026.12.29\"]\n[Round \"1\"]\n[White \"Alpha\"]\n[Black \"Beta\"]\n[Result \"*\"]\n\n1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. O-O Nf6 *\n",
+  "moves": [
+    {
+      "ply": 1,
+      "uci": "e2e4",
+      "mover": "white",
+      "best_uci": "e2e4",
+      "eval_before": 20,
+      "eval_after": 20,
+      "is_book": false
+    },
+    {
+      "ply": 2,
+      "uci": "e7e5",
+      "mover": "black",
+      "best_uci": "c7c5",
+      "eval_before": 20,
+      "eval_after": 25,
+      "is_book": false
+    },
+    {
+      "ply": 3,
+      "uci": "g1f3",
+      "mover": "white",
+      "best_uci": "g1f3",
+      "eval_before": 25,
+      "eval_after": 25,
+      "is_book": true
+    },
+    {
+      "ply": 4,
+      "uci": "b8c6",
+      "mover": "black",
+      "best_uci": "c7c5",
+      "eval_before": 25,
+      "eval_after": 80,
+      "is_book": false
+    },
+    {
+      "ply": 5,
+      "uci": "f1c4",
+      "mover": "white",
+      "best_uci": "f1b5",
+      "eval_before": 80,
+      "eval_after": 45,
+      "is_book": false
+    },
+    {
+      "ply": 6,
+      "uci": "f8c5",
+      "mover": "black",
+      "best_uci": "g8f6",
+      "eval_before": 45,
+      "eval_after": 130,
+      "is_book": false
+    },
+    {
+      "ply": 7,
+      "uci": "e1g1",
+      "mover": "white",
+      "best_uci": "d2d4",
+      "eval_before": 130,
+      "eval_after": -120,
+      "is_book": false
+    },
+    {
+      "ply": 8,
+      "uci": "g8f6",
+      "mover": "black",
+      "best_uci": "d7d6",
+      "eval_before": -120,
+      "eval_after": 280,
+      "is_book": false
+    }
+  ]
+}

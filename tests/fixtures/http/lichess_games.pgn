@@ -1,0 +1,10 @@
+[Event "Rated Blitz game"]
+[Site "https://lichess.org/abc123"]
+[Date "2026.12.29"]
+[Round "-"]
+[White "alice"]
+[Black "bob"]
+[Result "1-0"]
+[TimeControl "180+2"]
+
+1. e4 e5 2. Nf3 Nc6 1-0
