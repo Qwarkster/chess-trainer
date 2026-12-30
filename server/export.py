@@ -57,7 +57,22 @@ def export_games(store, *, fmt: str = "pgn", source: str | None = None, result: 
         raise ExportError(f"limit must be an integer in 1..{MAX_EXPORT_GAMES}")
     if isinstance(offset, bool) or not isinstance(offset, int) or offset < 0:
         raise ExportError("offset must be a non-negative integer")
-    listing = store.list_games(limit=limit, offset=offset, source=source, result=result)
+    page_size = 200
+    first = store.list_games(limit=min(limit, page_size), offset=offset, source=source, result=result)
+    items = list(first["games"])
+    next_offset = offset + len(items)
+    while len(items) < limit and next_offset < first["total"]:
+        page = store.list_games(
+            limit=min(limit - len(items), page_size),
+            offset=next_offset,
+            source=source,
+            result=result,
+        )
+        if not page["games"]:
+            break
+        items.extend(page["games"])
+        next_offset += len(page["games"])
+    listing = {"total": first["total"], "games": items}
     games = []
     for item in listing["games"]:
         pgn = export_game_pgn(store, item["id"])

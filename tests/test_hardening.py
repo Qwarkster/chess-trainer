@@ -27,7 +27,7 @@ except ImportError:
 from server.chess import parse_pgn
 from server.engine import EngineManager, EngineOptionError
 from server.engine.manager import AnalysisJob
-from server.export import build_simple_pdf, build_progress_report_spec
+from server.export import build_simple_pdf, build_progress_report_spec, export_games
 from server.progress import compute_summary
 from server.proxy import ProxyService
 from server.store import MIGRATIONS, Store
@@ -327,6 +327,55 @@ class ExportTests(unittest.TestCase):
                 status, _, body = self.srv.json_request("GET", f"/api/export/games{query}")
                 self.assertEqual(status, 400)
                 self.assertEqual(body["error"]["code"], "invalid_request")
+        for boundary in (200, 201, 500):
+            with self.subTest(limit=boundary):
+                status, _, body = self.srv.json_request(
+                    "GET", f"/api/export/games?format=json&limit={boundary}"
+                )
+                self.assertEqual(status, 200, body)
+                self.assertEqual(body["limit"], boundary)
+                self.assertEqual(body["count"], 2)
+
+    def test_games_export_chunks_beyond_store_page_size(self) -> None:
+        class PageStore:
+            def __init__(self) -> None:
+                self.calls: list[tuple[int, int]] = []
+
+            def list_games(self, *, limit=50, offset=0, source=None, result=None):
+                self.calls.append((limit, offset))
+                if limit > 200:
+                    raise AssertionError("store page limit exceeded")
+                ids = range(offset, min(offset + limit, 250))
+                return {
+                    "games": [
+                        {"id": f"g{i}", "result": "1-0", "created_at": "2026-01-01T00:00:00Z"}
+                        for i in ids
+                    ],
+                    "total": 250,
+                    "limit": limit,
+                    "offset": offset,
+                }
+
+            def get_game(self, game_id):
+                return {"headers": {"Event": game_id}, "moves": [], "result": "1-0"}
+
+            def get_annotations(self, game_id):
+                return []
+
+        store = PageStore()
+        content_type, text, filename = export_games(store, fmt="json", limit=250)
+        self.assertIn("application/json", content_type)
+        payload = json.loads(text)
+        self.assertEqual(payload["count"], 250)
+        self.assertEqual(payload["total"], 250)
+        self.assertEqual(payload["limit"], 250)
+        self.assertTrue(filename.endswith(".json"))
+        self.assertEqual(store.calls, [(200, 0), (50, 200)])
+
+        store = PageStore()
+        _, text, _ = export_games(store, fmt="pgn", limit=201)
+        self.assertIn('[Event "g200"]', text)
+        self.assertEqual(store.calls, [(200, 0), (1, 200)])
 
     def test_progress_pdf_export_aliases_and_valid_pdf(self) -> None:
         self._seed_games()
