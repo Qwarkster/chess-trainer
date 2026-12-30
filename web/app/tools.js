@@ -23,7 +23,7 @@ export function mountTools(root, ctx) {
     onclick: () => openBoardEditor({
       initialFen: fenField.getValue() || 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',
       onApply: (fen) => {
-        fenField.setValue(fen);
+        if (typeof fenField.setValue === 'function') fenField.setValue(fen);
         runFenValidate();
       },
     }),

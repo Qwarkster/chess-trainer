@@ -24,6 +24,7 @@ import {
 } from './ui.js';
 import { Board2D } from './board2d.js';
 import { Board3D, webgl2Available } from './board3d.js';
+import { copyText } from './wave2-ui.js';
 import { formatEval, evalToWinProb, evalSummary, pieceInfo, PIECE_NAMES } from './board-model.js';
 import {
   STRENGTH_PRESETS,
@@ -1623,25 +1624,7 @@ export async function mountPlay(root, ctx) {
       toast('No moves to copy yet', { kind: 'info' });
       return;
     }
-    try {
-      if (navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(pgn);
-      } else {
-        const ta = document.createElement('textarea');
-        ta.value = pgn;
-        ta.setAttribute('readonly', '');
-        ta.style.position = 'fixed';
-        ta.style.opacity = '0';
-        document.body.append(ta);
-        ta.select();
-        document.execCommand('copy');
-        ta.remove();
-      }
-      toast('PGN copied to clipboard', { kind: 'good', duration: 3000 });
-      announce('PGN copied to clipboard.');
-    } catch {
-      toast('Could not copy PGN — check clipboard permissions', { kind: 'warn' });
-    }
+    await copyText(pgn, 'PGN copied to clipboard');
   }
 
   async function recoverEngine() {

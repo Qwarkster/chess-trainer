@@ -1,10 +1,133 @@
-# Tempo — independent accessibility and visual QA audit
+# Tempo — accessibility and visual QA audit
 
-Status: **final independent QA for Wave 3 T3.4 (2026-12-30 UTC)**, run by `generalist`
+Status: **final for Wave 3 T3.2 (2026-12-30 UTC)**, frontend final pass on
+`origin/main` `018676004ca4f6915a9daee40c0866ec771900d4` (branch
+`agent/frontend/chess-wave3-final`; owns `web/**`, `web/test/**`,
+`scripts/visual/**`, `notes/ART.md`, `assets/provenance.json`,
+`docs/ACCESSIBILITY-AUDIT.md`, no `server/**` edits). Supersedes the 70-state
+matrix from the T3.4 independent QA below with a 113-state matrix and closes the
+T3.4 baseline/follow-up items; the T3.4 independent audit is retained below as
+history.
+
+## Wave 3 T3.2 final frontend pass (2026-12-30)
+
+**Evidence (outside the repo, referenced by PR body):**
+`/home/dave/projects/agents/agents/frontend/artifacts/chess-trainer-wave3-t32/`
+
+| Artefact | Details |
+|---|---|
+| `qa-final/report.json` | `tempo.visual-qa.report.v1`, sha256 `4bcbd35de959a82f66bcfbebdf1388e3aebdbe99a86d058cd8e05d76175c4b8e` |
+| `qa-final/baseline.json` | 113 state hashes; same content committed to `scripts/visual/baseline.json` (sha256 `82197655ed0db7ca481e2d6750c0dc890bb61a73cb50863ec4e6418559cd2a6d`) |
+| `qa-final/screenshots/` | 113 PNGs across desktop/mobile/compact, dark/light/forced-colors/reduced-motion |
+| `perf-local/perf-3d.json` | `tempo.perf3d.v1`, local tree, sha256 `49820064d074e84102f1da8dd918fed2cd3188f2b515e1c46f2300bd4bd5b465` |
+| `perf-lan/perf-3d.json` | `tempo.perf3d.v1`, LAN host `http://192.168.100.204:8791`, sha256 `e6111bc7549bfd580253bf4e18eed99de07f46ce5a620ec522cb82a52056df67` |
+| `docs/VISUAL-QA-CHECKLIST.md` | visual QA checklist rows mapped to evidence |
+
+### Commands and results
+
+```bash
+cd scripts/visual && env -u DISPLAY node run_qa.mjs \
+  --out /home/dave/projects/agents/agents/frontend/artifacts/chess-trainer-wave3-t32/qa-final \
+  --update-baseline
+# -> exit 0; summary: ok=true states=113 statesPassed=113 functional=16 functionalPassed=16
+#    axeSerious=0 axeCritical=0 axeModerate=0 axeMinor=0 consoleErrors=0 pageErrors=0
+#    remoteRequests=[]; matrix: desktop 64 / mobile 29 / compact 20 states,
+#    forcedColorsStates=13, reducedMotionStates=11
+
+cd scripts/visual && env -u DISPLAY node perf_3d.mjs \
+  --out /home/dave/projects/agents/agents/frontend/artifacts/chess-trainer-wave3-t32/perf-local \
+  --label local-tree
+# -> exit 0; ok=true requiredProfiles=3 requiredPassed=3; 32 pieces, 36 draw calls,
+#    119,930 triangles, 60 fps desktop / 60 fps mobile@2x / 60 fps compact@2x / 60 fps CPU-4x proxy
+
+cd scripts/visual && env -u DISPLAY node perf_3d.mjs \
+  --out /home/dave/projects/agents/agents/frontend/artifacts/chess-trainer-wave3-t32/perf-lan \
+  --label lan-host-192.168.100.204:8791 --url http://192.168.100.204:8791
+# -> exit 0; health status=ok version=0.1.0 schema=3 engine=true;
+#    32 pieces, 36 draw calls, 119,930 triangles, 60 fps on all profiles
+
+node --test web/test/*.test.mjs
+# -> tests 47, pass 47, fail 0 (exit 0)
+
+python3 -m unittest discover -s tests -v
+# -> server regression gate (no server/** edits; run for merge evidence)
+```
+
+### Matrix and a11y fixes landed
+
+- **Full matrix:** 113 states (1600×1000 desktop 64, 390×844 mobile 29, 320×568
+  compact 20), dark/light per screen, forced-colors on all 9 screens (desktop)
+  plus mobile Play/Settings/About and compact Settings (13 states), reduced-motion
+  on all 9 screens (desktop) plus mobile Play/Puzzles (11 states), 3D dark/light/
+  mobile, 3D context-loss fallback, and 32-piece 3D at desktop/mobile/compact.
+- **320 px / 200 % text / forced-colors / localhost-hosted app:** new compact
+  dark+light states for every screen pass with no horizontal scroll, 288 px board,
+  66 px tab bar and ≥44 px touch targets; `a11y-text-zoom` (200 % text at 390 px)
+  passes; forced-colors states pass axe and 2 px system-border checks; Track
+  320px compact CSS (`max-width: 359px`) stacks counters/tiles/actions and wraps
+  source rows. Clipboard copy now explicitly detects secure context
+  (`window.isSecureContext`): `navigator.clipboard` is only available on
+  localhost/HTTPS, so LAN HTTP origins use the selection + `execCommand('copy')`
+  fallback with a return-value check and honest announce; Play PGN copy routes
+  through the same `copyText()` helper (`web/app/wave2-ui.js`,
+  `web/app/play.js`). Board-editor "Apply FEN" now calls `fenField.setValue()`
+  before validating (`web/app/tools.js`).
+- **T2.3 findings:** tablet icon-only nav links keep `aria-label` accessible
+  names (PR #8; `web/test/tokens.test.mjs` + 768–1279 px CSS) and desktop
+  `.link-btn` targets are ≥24 px (PR #8); both remain covered by the matrix and
+  tests.
+- **Forced-colors CSS:** system borders extended to `kbd`, HUD chips/buttons,
+  shortcut tables and source rows; About/licence links use `LinkText`;
+  `.w2-about-card` last child spans the grid. All forced-colors states axe 0.
+- **Settings/About/licence copy:** About now carries a full component licence
+  table (Tempo GPL-3.0-or-later, Stockfish 19 GPL-3.0-or-later separate process,
+  chess.js 1.4.0 BSD-2-Clause, three.js 0.188.0 + GLTFLoader MIT, four OFL 1.1
+  fonts with local `/fonts/licenses/*-OFL.txt` links, original artwork/3D
+  GPL-3.0-or-later, axe-core MPL-2.0 harness-only), a plain-language GPL/
+  Stockfish explanation, and `assets/provenance.json` reference; Settings
+  mirrors the component list, reads the version from `/healthz` fallback
+  (`0.1.0`, not `0.2.0`), and links About + shortcuts.
+- **Keyboard shortcuts sheet:** reads `web/data/keyboard-map.json` with Global,
+  Board & Play and Puzzles groups (fallbacks included), plus discoverability copy
+  (press `?`, command palette, Settings → Accessibility, About, Dashboard).
+- **Art provenance final:** `assets/provenance.json` (`tempo.provenance.v1`,
+  115 assets + 3D/font/vendor/data records, hashes verified) is the consolidated
+  top-level record; `notes/ART.md` finalized; `NOTICE` updated to point at both
+  `assets/provenance.json` and `web/assets/manifest.json`;
+  `web/test/assets.test.mjs` re-verifies every hash.
+- **3D perf (32-piece start position):** harness measures 60 fps desktop,
+  60 fps mobile, 60 fps compact with 36 draw calls (≤40 contract) and 119,930
+  triangles on SwiftShader headless WebGL2. `scripts/visual/perf_3d.mjs` adds
+  LAN/localhost probes at 1600×1000, 390×844@2x, 320×568@2x and a 4× CPU-throttled
+  phone proxy: both local tree and LAN host `192.168.100.204:8791` (schema 3,
+  engine ok) report 60 fps / 36 draw calls / 32 pieces on all profiles, load to
+  stable ≤2.8 s. Physical phone confirmation remains an operator step (no
+  physical device in the sandbox); the headless phone profiles plus LAN host
+  cover the measurable part.
+- **Baseline:** `scripts/visual/baseline.json` refreshed to 113 state hashes
+  (previous 70-state baseline: 61 identical, 9 changed by intentional copy/CSS
+  edits, 43 added). SwiftShader 3D raster hashes vary run-to-run; the gate is
+  non-strict.
+
+### Limits
+
+- Headless Chromium uses SwiftShader software WebGL2 (no physical GPU/phone in
+  the sandbox); 60 fps is rAF-clamped and draw calls/triangles are exact. A real
+  phone GPU is expected to be faster than the CPU-throttled SwiftShader proxy;
+  operator second-device check remains documented in `docs/DEPLOY.md` /
+  `docs/RUNBOOK.md`.
+- The LAN host probe ran from the sandbox through the host's HTTP proxy with an
+  explicit Chromium proxy setting; the deployed service reported schema 3 and
+  engine ok at measurement time.
+- Real-Stockfish play states remain covered by server tests/fixture engine; UI
+  mock states are deterministic for visual regression.
+
+## Wave 3 T3.4 independent QA (generalist, 2026-12-30)
+
+Status: **independent QA snapshot for Wave 3 T3.4**, run by `generalist`
 against `origin/main` `0df3a23636075381416cdfbad823285bbb60890f` (branch
-`agent/generalist/chess-wave3-qa`; the PR edits `docs/**` and `notes/**` only — no
-app source, `web/**` or `scripts/**` changes). Supersedes the Wave 2 T2.3 audit
-(history at the end).
+`agent/generalist/chess-wave3-qa`; docs/notes only). Superseded in matrix size
+by the T3.2 pass above; retained as history and Wave 2 T2.3 history follows it.
 
 ## Scope and environment
 

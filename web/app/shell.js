@@ -251,10 +251,14 @@ export function buildShell({ activePath = '/', title, subtitle, engineInfo = nul
       'Arrow keys': 'roving focus across squares', 'Enter/Space': 'select piece then move to highlighted square',
       U: 'takeback', H: 'hint', F: 'flip board', R: 'resign (confirm)', 'N/P': 'next/previous move (analysis)', '[ / ]': 'ply step',
     };
+    const puzzleMap = keyboardMap?.puzzle || {
+      H: 'hint', S: 'show solution', Enter: 'next puzzle', R: 'retry', Esc: 'end session',
+    };
+    const titles = { puzzle: 'Puzzles' };
     const extraMaps = Object.entries(keyboardMap || {})
-      .filter(([name]) => !['global', 'board'].includes(name) && name !== 'schema')
-      .map(([name, map]) => [name.charAt(0).toUpperCase() + name.slice(1), map]);
-    for (const [name, map] of [['Global', globalMap], ['Board', boardMap], ...extraMaps]) {
+      .filter(([name]) => !['global', 'board', 'puzzle'].includes(name) && name !== 'schema')
+      .map(([name, map]) => [titles[name] || name.charAt(0).toUpperCase() + name.slice(1), map]);
+    for (const [name, map] of [['Global', globalMap], ['Board & Play', boardMap], ['Puzzles', puzzleMap], ...extraMaps]) {
       const rows = Object.entries(map).map(([key, desc]) => h('tr', {},
         h('th', { scope: 'row' }, h('kbd', null, key)),
         h('td', null, desc),
@@ -270,7 +274,7 @@ export function buildShell({ activePath = '/', title, subtitle, engineInfo = nul
   function showShortcuts() {
     openDialog({
       title: 'Keyboard shortcuts',
-      description: 'Every action has a keyboard path. Shortcuts are ignored while typing in a field.',
+      description: 'Every action has a keyboard path. Press ? outside a text field, or open this sheet from the command palette (Ctrl/Cmd + K) or Settings → Accessibility. Shortcuts are ignored while typing in a field.',
       body: h('div', { class: 'shortcut-list' }, shortcutRows()),
       className: 'shortcuts-dialog',
     });

@@ -1,6 +1,6 @@
 {
   "schema": "tempo.visual-qa.v1",
-  "date": "2026-12-29",
+  "date": "2026-12-30",
   "viewports": {
     "desktop": [
       1600,
@@ -9,22 +9,28 @@
     "mobile": [
       390,
       844
+    ],
+    "compact": [
+      320,
+      568
     ]
   },
   "themes": [
     "dark",
     "light",
-    "forced-colors"
+    "forced-colors",
+    "reduced-motion"
   ],
   "method": "Automated screenshots (Playwright or equivalent) of each state; compare visually with mockups/; store in PR body or artifacts/evidence. axe 0 serious/critical; keyboard walk-through; 3D checks where relevant.",
   "global_checks": [
-    "Text >= 4.5:1, large >= 3:1, focus/UI >= 3:1 in both themes",
-    "No text overlap or clipping at 1600x1000 and 390x844",
+    "Text >= 4.5:1, large >= 3:1, focus/UI >= 3:1 in dark, light and forced-colors",
+    "No text overlap or clipping at 1600x1000, 390x844 and 320x568",
     "Tabular numerals for clocks, evals, move numbers",
     "Focus ring visible on every interactive element; dialogs trap and restore focus",
-    "prefers-reduced-motion, forced-colors and 200% zoom respected",
+    "prefers-reduced-motion, forced-colors, 200% zoom and 320 px width respected",
     "No remote fonts/images; assets loaded from local /assets",
-    "No console errors; 2D/3D switch has no layout shift"
+    "No console errors; 2D/3D switch has no layout shift",
+    "3D: 32 pieces, <=40 draw calls, >=60 fps desktop / >=30 fps phone (measured in report.threeD)"
   ],
   "states": [
     {
@@ -389,6 +395,115 @@
         "shape cues",
         "piece keylines"
       ]
+    },
+    {
+      "id": "play-compact",
+      "route": "/play",
+      "viewport": "compact",
+      "theme": "dark",
+      "checks": [
+        "board 288px",
+        "46px toolbar",
+        "no horizontal scroll",
+        "touch targets >=44"
+      ]
+    },
+    {
+      "id": "play-3d-full",
+      "route": "/play?view=3d",
+      "viewport": "desktop",
+      "theme": "dark",
+      "setup": "32-piece start position",
+      "checks": [
+        "60 fps desktop",
+        ">=30 fps phone",
+        "draw calls <=40",
+        "budget card"
+      ]
+    },
+    {
+      "id": "dashboard-forced-colors",
+      "route": "/",
+      "viewport": "desktop",
+      "theme": "forced-colors",
+      "checks": [
+        "system colours",
+        "2px borders",
+        "no colour-only meaning"
+      ]
+    },
+    {
+      "id": "play-forced-colors",
+      "route": "/play",
+      "viewport": "desktop",
+      "theme": "forced-colors",
+      "checks": [
+        "system colours",
+        "2px borders",
+        "board still operable"
+      ]
+    },
+    {
+      "id": "about-forced-colors",
+      "route": "/about",
+      "viewport": "desktop",
+      "theme": "forced-colors",
+      "checks": [
+        "licence copy readable",
+        "links use LinkText"
+      ]
+    },
+    {
+      "id": "a11y-reduced-motion-screens",
+      "route": "/puzzles",
+      "viewport": "mobile",
+      "theme": "dark",
+      "setup": "prefers-reduced-motion: reduce on all screens",
+      "checks": [
+        "cross-fade only",
+        "no flip transform",
+        "toasts pause on focus"
+      ]
+    },
+    {
+      "id": "a11y-compact-light",
+      "route": "/settings",
+      "viewport": "compact",
+      "theme": "light",
+      "setup": "320x568 light",
+      "checks": [
+        "no horizontal scroll",
+        "no clipped text",
+        "touch targets >=44"
+      ]
     }
-  ]
+  ],
+  "matrix": {
+    "screens": [
+      "dashboard",
+      "play",
+      "analyze",
+      "puzzles",
+      "openings",
+      "library",
+      "tools",
+      "settings",
+      "about"
+    ],
+    "themes": [
+      "dark",
+      "light"
+    ],
+    "viewports": [
+      "desktop",
+      "mobile",
+      "compact"
+    ],
+    "extra": [
+      "forced-colors on every screen (desktop), mobile play/settings/about and compact settings",
+      "reduced-motion on every screen (desktop) and mobile play/puzzles",
+      "3D full 32-piece position at desktop, mobile and compact"
+    ],
+    "harness": "scripts/visual/run_qa.mjs generates the authoritative state list (112 states + 16 functional flows); IDs below are the design acceptance subset."
+  }
 }
