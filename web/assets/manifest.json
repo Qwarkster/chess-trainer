@@ -11,10 +11,11 @@
   {
    "path": "web/styles/tokens.css",
    "kind": "tokens",
-   "bytes": 4184,
-   "sha256": "0b4c2f52c15c5f2c0d3e5489df3b869e2c482131938b20e1d5f579d0feb38040",
+   "bytes": 4186,
+   "sha256": "ed1c013e0d8f3d28266ecfc4525a5ee3571238255b01585bded7a8a3f7f75ab7",
    "source": "agents/frontend/artifacts/chess-trainer-design/tokens/tokens.css",
-   "licence": "Project original (GPL-3.0-or-later)"
+   "licence": "Project original (GPL-3.0-or-later)",
+   "note": "Wave 2 T2.2: added the missing closing brace for the dark @media block so light-theme tokens apply outside dark system schemes."
   },
   {
    "path": "web/data/tokens.json",

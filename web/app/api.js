@@ -4,6 +4,8 @@
  * in-browser mock engine instead of failing.
  */
 import { createMockEngine } from './engine-mock.js';
+import { createMockBackend } from './wave2-mock.js';
+import { createWave2Client } from './wave2-api.js';
 
 export class ApiError extends Error {
   constructor(code, message, details = null) {
@@ -11,6 +13,7 @@ export class ApiError extends Error {
     this.name = 'ApiError';
     this.code = code || 'error';
     this.details = details;
+    this.isApiError = true;
   }
 }
 
@@ -64,9 +67,22 @@ export function createApi(options = {}) {
     latencyMs: requestedLatency != null && requestedLatency !== '' ? Number(requestedLatency) : 420,
     state: engineParam && ['ready', 'starting', 'paused', 'error'].includes(engineParam) ? engineParam : 'ready',
   });
+  const wave2Backend = createMockBackend({
+    now: Date.now(),
+    empty: params.get('empty') === '1',
+    offline: params.get('offline') === '1',
+    slowImport: params.get('import') === 'running',
+    analysisRunning: params.get('scenario') === 'running',
+  });
   let mode = null;
   let lastHealth = null;
   let mockStateApplied = false;
+  const wave2 = createWave2Client({
+    fetchImpl,
+    getMode: () => mode,
+    backend: wave2Backend,
+    makeError: (code, message, details) => new ApiError(code, message, details),
+  });
 
   async function detect() {
     if (forcedMock === '1' || forcedMock === 'true') {
@@ -176,5 +192,52 @@ export function createApi(options = {}) {
       return lastHealth;
     },
     mock,
+    wave2Backend,
+    setMockFlags: wave2.setMockFlags,
+    listGames: wave2.listGames,
+    getGame: wave2.getGame,
+    deleteGame: wave2.deleteGame,
+    importPgn: wave2.importPgn,
+    importLichess: wave2.importLichess,
+    importChesscom: wave2.importChesscom,
+    importJobs: wave2.importJobs,
+    getAnnotations: wave2.getAnnotations,
+    saveAnnotation: wave2.saveAnnotation,
+    deleteAnnotation: wave2.deleteAnnotation,
+    variations: wave2.variations,
+    exportPgn: wave2.exportPgn,
+    analysisClassify: wave2.analysisClassify,
+    analysisMoves: wave2.analysisMoves,
+    analysisJobs: wave2.analysisJobs,
+    analysisLines: wave2.analysisLines,
+    puzzlesNext: wave2.puzzlesNext,
+    puzzleDetail: wave2.puzzleDetail,
+    puzzleMove: wave2.puzzleMove,
+    puzzleHint: wave2.puzzleHint,
+    puzzleAttempt: wave2.puzzleAttempt,
+    tablebase: wave2.tablebase,
+    openingsLookup: wave2.openingsLookup,
+    explorer: wave2.explorer,
+    listRepertoire: wave2.listRepertoire,
+    createRepertoire: wave2.createRepertoire,
+    getRepertoire: wave2.getRepertoire,
+    updateRepertoire: wave2.updateRepertoire,
+    deleteRepertoire: wave2.deleteRepertoire,
+    repertoireCards: wave2.repertoireCards,
+    repertoireDue: wave2.repertoireDue,
+    repertoireStats: wave2.repertoireStats,
+    reviewCard: wave2.reviewCard,
+    getProgress: wave2.getProgress,
+    addProgressEvent: wave2.addProgressEvent,
+    progressEvents: wave2.progressEvents,
+    exportProgress: wave2.exportProgress,
+    getSettings: wave2.getSettings,
+    putSettings: wave2.putSettings,
+    getProfile: wave2.getProfile,
+    putProfile: wave2.putProfile,
+    toolboxInfo: wave2.toolboxInfo,
+    toolboxAbout: wave2.toolboxAbout,
+    toolboxFen: wave2.toolboxFen,
+    toolboxPgn: wave2.toolboxPgn,
   };
 }

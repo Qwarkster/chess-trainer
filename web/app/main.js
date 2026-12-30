@@ -13,8 +13,15 @@ import {
   clear,
 } from './ui.js';
 import { buildShell, ROUTE_META } from './shell.js';
-import { mountPlaceholder } from './screens.js';
 import { mountPlay } from './play.js';
+import { mountDashboard } from './dashboard.js';
+import { mountAnalyze } from './analyze.js';
+import { mountPuzzles } from './puzzles.js';
+import { mountOpenings } from './openings.js';
+import { mountLibrary } from './library.js';
+import { mountTools } from './tools.js';
+import { mountSettings } from './settings.js';
+import { mountAbout } from './about.js';
 import { createApi } from './api.js';
 
 let api = null;
@@ -76,9 +83,12 @@ async function mountRoute() {
     currentShell = null;
   }
 
-  const meta = ROUTE_META[path] || { title: 'Tempo', subtitle: 'Local chess study' };
+  const analyzeMatch = /^\/analyze\/([^/]+)$/.exec(path);
+  const routeKey = analyzeMatch ? '/analyze' : path;
+  const routeMeta = ROUTE_META[routeKey];
+  const meta = routeMeta || { title: 'Tempo', subtitle: 'Local chess study' };
   const shell = buildShell({
-    activePath: ROUTE_META[path] ? path : '/',
+    activePath: routeMeta ? routeKey : '/',
     title: meta.title,
     subtitle: meta.subtitle,
     engineInfo: health,
@@ -110,16 +120,25 @@ async function mountRoute() {
   };
 
   try {
-    if (path === '/play') {
-      const cleanup = await mountPlay(shell.main, ctx);
-      if (token !== routeToken) {
-        if (typeof cleanup === 'function') cleanup();
-        return;
-      }
-      currentCleanup = cleanup;
-    } else {
-      currentCleanup = mountPlaceholder(path, shell.main, ctx);
+    let cleanup = null;
+    if (path === '/play') cleanup = await mountPlay(shell.main, ctx);
+    else if (path === '/analyze' || analyzeMatch) {
+      cleanup = await mountAnalyze(shell.main, ctx, {
+        gameId: analyzeMatch ? decodeURIComponent(analyzeMatch[1]) : null,
+        params,
+      });
+    } else if (path === '/puzzles') cleanup = await mountPuzzles(shell.main, ctx);
+    else if (path === '/openings') cleanup = await mountOpenings(shell.main, ctx);
+    else if (path === '/library') cleanup = await mountLibrary(shell.main, ctx);
+    else if (path === '/tools') cleanup = await mountTools(shell.main, ctx);
+    else if (path === '/settings') cleanup = await mountSettings(shell.main, ctx);
+    else if (path === '/about') cleanup = await mountAbout(shell.main, ctx);
+    else cleanup = await mountDashboard(shell.main, ctx);
+    if (token !== routeToken) {
+      if (typeof cleanup === 'function') cleanup();
+      return;
     }
+    currentCleanup = cleanup;
   } catch (error) {
     if (token !== routeToken) return;
     clear(shell.main).append(
