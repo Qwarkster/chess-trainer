@@ -93,3 +93,15 @@ test('visual harness covers the Play states in screenshot-acceptance.json', () =
   assert.ok(harness.includes('chromium_headless_shell-1148'));
   assert.ok(harness.includes('python3') && harness.includes('server.app'));
 });
+
+test('icon-only tablet nav links keep names and desktop link buttons meet the 24px target minimum', () => {
+  const shell = read('web/app/shell.js');
+  const navLink = shell.match(/function navLink\([\s\S]*?\n\}/);
+  assert.ok(navLink, 'shell.js navLink helper missing');
+  assert.match(navLink[0], /'aria-label':\s*item\.label/, 'tablet icon-only nav links need an accessible name');
+  const css = read('web/styles/main.css');
+  const linkBtn = css.match(/\.link-btn\s*\{([^}]*)\}/);
+  assert.ok(linkBtn, '.link-btn rule missing from main.css');
+  const minHeight = Number((linkBtn[1].match(/min-height:\s*([\d.]+)px/) || [])[1]);
+  assert.ok(minHeight >= 24, `.link-btn min-height must be >=24px (WCAG 2.5.8), got ${minHeight}`);
+});
