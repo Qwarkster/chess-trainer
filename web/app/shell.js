@@ -73,6 +73,7 @@ function navLink(item, activePath, className = 'nav-item') {
   return h('a', {
     class: `${className}${active ? ' is-active' : ''}`,
     href: `#${item.path}`,
+    'aria-label': item.label,
     ...(active ? { 'aria-current': 'page' } : {}),
   }, icon(item.icon, { size: 22 }), h('span', { class: 'nav-label' }, item.label));
 }
