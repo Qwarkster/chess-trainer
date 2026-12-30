@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40" role="img" aria-label="Tempo mark">
+  
+  <rect x="0" y="0" width="40" height="40" rx="10" fill="#33D6C2"/>
+  <rect x="7" y="21" width="12" height="12" rx="2.4" fill="#04221F"/>
+  <rect x="21" y="21" width="12" height="12" rx="2.4" fill="#04221F" opacity="0.62"/>
+  <rect x="7" y="7" width="12" height="12" rx="2.4" fill="#04221F" opacity="0.86"/>
+  <path d="M28 5 L35 12 L28 19 L21 12 Z" fill="#F1F5F9"/>
+  <path d="M28 7.5 L32.5 12 L28 16.5 L23.5 12 Z" fill="#04221F"/>
+</svg>

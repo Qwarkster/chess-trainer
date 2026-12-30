@@ -1,0 +1,6 @@
+{
+  "name": "tempo-web",
+  "private": true,
+  "type": "module",
+  "description": "Tempo chess trainer front end (no build step; ES modules + local assets)"
+}

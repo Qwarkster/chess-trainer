@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-label="Tempo app icon">
+  <rect width="512" height="512" rx="112" fill="#0C1218"/>
+  <rect x="96" y="96" width="320" height="320" rx="80" fill="#33D6C2"/>
+  <rect x="152" y="264" width="96" height="96" rx="19" fill="#04221F"/>
+  <rect x="264" y="264" width="96" height="96" rx="19" fill="#04221F" opacity="0.62"/>
+  <rect x="152" y="152" width="96" height="96" rx="19" fill="#04221F" opacity="0.86"/>
+  <path d="M320 128 L376 184 L320 240 L264 184 Z" fill="#F1F5F9"/>
+  <path d="M320 152 L352 184 L320 216 L288 184 Z" fill="#04221F"/>
+</svg>
