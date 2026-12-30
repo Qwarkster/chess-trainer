@@ -46,7 +46,7 @@ node --test web/test/*.test.mjs               # web model/assets contracts: 44 p
 # Run and probe the server
 python3 -m server.app --port 8791             # defaults to 127.0.0.1; see flags/env below
 curl -fsS http://127.0.0.1:8791/healthz
-CHESS_OFFLINE=1 python3 -m server.app --host 192.168.100.204 --port 8791   # LAN bind, offline proxies
+CHESS_OFFLINE=1 python3 -m server.app --host 0.0.0.0 --port 8791          # LAN + loopback bind, offline proxies
 
 # Visual/a11y QA harness (full trainer; pinned playwright-core + cached Chromium)
 cd scripts/visual && env -u DISPLAY node run_qa.mjs --out <artifact-dir>
@@ -95,13 +95,13 @@ openings/explorer/tablebase `/api/openings/lookup`, `/api/explorer`,
 
 | Name | Default | Purpose |
 |---|---|---|
-| `CHESS_HOST` / `--host` | `127.0.0.1` | Bind address (LAN: `192.168.100.204`) |
+| `CHESS_HOST` / `--host` | `127.0.0.1` | Bind address; host unit uses `0.0.0.0` so loopback, LAN IP and hostnames all answer |
 | `CHESS_PORT` / `--port` | `8791` | Listen port |
 | `CHESS_DATA_DIR` / `--data-dir` | `~/.local/share/chess-trainer` | Runtime data dir (SQLite, backups, logs) |
 | `CHESS_ENGINE_PATH` / `--engine-path` | `vendor/stockfish/stockfish` | Stockfish binary |
 | `CHESS_ENGINE_THREADS` | `2` (1..2) | Engine `Threads` option |
 | `CHESS_ENGINE_HASH_MB` | `128` (1..256) | Engine `Hash` option, MiB |
-| `CHESS_ALLOWED_HOSTS` | `localhost,127.0.0.1,::1,192.168.100.204` | Host/Origin allowlist |
+| `CHESS_ALLOWED_HOSTS` | `localhost,127.0.0.1,::1,192.168.100.204` | Host/Origin allowlist; host unit adds `powerdesk.local,powerdesk` (config-driven, no code default change) |
 | `CHESS_OFFLINE` | unset | `1`/`true` disables outbound proxy calls (offline mode) |
 | `CHESS_OPENINGS_DIR` | `data/openings` | Opening index directory override |
 | `CHESS_PUZZLES_PATH` | `data/puzzles/` | Puzzle CSV(gz) path override |
@@ -196,13 +196,18 @@ There is no `.github/workflows/`.
 
 - `deploy/systemd/chess-trainer.service` runs from the release dir
   `~/projects/chess-trainer-release/current` (symlink-swap rollback), bound to
-  `192.168.100.204:8791`; `docs/DEPLOY.md` has the install/release/rollback steps and
-  `docs/RUNBOOK.md` has day-2 operations.
+  `0.0.0.0:8791` with `CHESS_ALLOWED_HOSTS=localhost,127.0.0.1,::1,192.168.100.204,powerdesk.local,powerdesk`;
+  `http://192.168.100.204:8791/healthz`, `http://powerdesk.local:8791/healthz` and
+  `http://powerdesk:8791/healthz` all answer. `powerdesk` resolves to `127.0.1.1` on the
+  host (`/etc/hosts`), so the bind is wildcard IPv4 rather than the single LAN IP; this
+  also listens on `tailscale0` (private tailnet, no port-forward). `docs/DEPLOY.md` has
+  the install/release/rollback steps and `docs/RUNBOOK.md` has day-2 operations.
 - Host state observed after the T3.4 redeploy (2026-12-30, `ops`): release `0186760`
   (PR #12) is live; service `active (running)` (MainPID 2319193), backup timer
   `active (waiting)`, `current -> releases/018676004ca4...` serving schema v3 with
-  `/healthz` 200 `status=ok db=ready schema_version=3 engine.ok=true` (listener
-  `192.168.100.204:8791`, latency 2 ms; `lan-smoke.sh --deep` all PASS, 0 warnings).
+  `/healthz` 200 `status=ok db=ready schema_version=3 engine.ok=true` (2026-12-30
+  hostname fix: listener `0.0.0.0:8791`, latency 2 ms; `lan-smoke.sh --deep` all PASS,
+  0 warnings; `Host: powerdesk.local:8791` and `Host: powerdesk:8791` both 200).
   Migration v2 -> v3 wrote `pre-migration-v2-20261230T145915520755Z.db`; post-deploy
   backup `chess-2026-12-30.db` (schema v3) sha256 `21a2c31f...cc998`; restore drills
   PASS on port 8793 (v3 snapshot 2409 ms, pre-migration v2 5417 ms; 8792 is now
@@ -210,9 +215,11 @@ There is no `.github/workflows/`.
   resolved. Final QA's earlier observation of `b1015b0`/schema v2 is superseded.
 - LAN-only and unauthenticated: no accounts in v1, no port-forward/tunnel/public
   endpoint; any device on `192.168.100.0/24` can use the trainer. Request-layer
-  controls: Host and Origin allowlist (`CHESS_ALLOWED_HOSTS`), cross-site checks, JSON
-  body limit 1 MiB, PGN upload limit 10 MiB. UFW is currently inactive; if enabled,
-  allow SSH and `192.168.100.0/24 -> 8791/tcp` (operator, sudo). The physical
+  controls: Host and Origin allowlist (`CHESS_ALLOWED_HOSTS`; host names are
+  config-driven), cross-site checks, JSON body limit 1 MiB, PGN upload limit 10 MiB.
+  UFW is inactive (`/etc/ufw/ufw.conf` `ENABLED=no`, 2026-12-29 audit) and was not the
+  cause of the LAN failures; if enabled, allow SSH and `192.168.100.0/24 -> 8791/tcp`
+  (operator, sudo), noting the `0.0.0.0` bind also reaches `tailscale0`. The physical
   second-device phone/laptop curl and reboot check remain operator confirmations.
 - Verify from the org host (sandbox has no systemd bus):
   `systemd-run --user --wait --pipe --collect tools/lan-smoke.sh --host 192.168.100.204 --port 8791 --deep`.

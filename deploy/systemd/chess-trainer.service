@@ -8,7 +8,8 @@ StartLimitBurst=5
 [Service]
 Type=simple
 WorkingDirectory=/home/dave/projects/chess-trainer-release/current
-Environment=CHESS_HOST=192.168.100.204
+Environment=CHESS_HOST=0.0.0.0
+Environment=CHESS_ALLOWED_HOSTS=localhost,127.0.0.1,::1,192.168.100.204,powerdesk.local,powerdesk
 Environment=CHESS_PORT=8791
 Environment=CHESS_DATA_DIR=/home/dave/.local/share/chess-trainer
 Environment=CHESS_ENGINE_PATH=/home/dave/projects/chess-trainer-release/current/vendor/stockfish/stockfish

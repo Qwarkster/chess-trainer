@@ -8,7 +8,6 @@ IFS=$'\n\t'
 CHESS_HOST="${CHESS_HOST:-192.168.100.204}"
 CHESS_PORT="${CHESS_PORT:-8791}"
 MIN_SCHEMA="${CHESS_MIN_SCHEMA:-3}"
-ALLOW_ANY_BIND=0
 ALLOW_NO_ENGINE=0
 DEEP=0
 DRY_RUN=0
@@ -21,16 +20,19 @@ fail() { fails=$((fails + 1)); printf 'FAIL  %s\n' "$*"; }
 
 usage() {
   cat <<'EOF'
-Usage: tools/lan-smoke.sh [--host IP] [--port PORT] [--min-schema N]
+Usage: tools/lan-smoke.sh [--host ADDR_OR_NAME] [--port PORT] [--min-schema N]
                           [--allow-any-bind] [--allow-no-engine] [--deep] [--dry-run]
 
 Probes http://HOST:PORT/healthz (default 192.168.100.204:8791), validates the
 JSON (status ok, db ready at schema >= N, engine ok when reported, pool workers
-alive), and on the host verifies via ss that the listener is bound to the
-explicit LAN address rather than a wildcard. --deep additionally probes
-/api/toolbox/info, /api/games and /api/export/games for offline/export and
-backup inventory checks. --allow-no-engine downgrades a missing engine to a
-warning. Warnings do not fail the run; a failed probe or bind mismatch does.
+alive), and on the host verifies via ss that the listener is either the exact
+HOST:PORT bind or a wildcard listener on PORT (0.0.0.0:PORT, the host unit
+bind so powerdesk, powerdesk.local and the LAN IP all work). --allow-any-bind
+is accepted for compatibility; wildcard listeners are already accepted. --deep
+additionally probes /api/toolbox/info, /api/games and /api/export/games for
+offline/export and backup inventory checks. --allow-no-engine downgrades a
+missing engine to a warning. Warnings do not fail the run; a failed probe or
+bind mismatch does.
 EOF
 }
 
@@ -39,7 +41,7 @@ while [ $# -gt 0 ]; do
     --host) CHESS_HOST=${2:?--host requires an address}; shift 2 ;;
     --port) CHESS_PORT=${2:?--port requires a number}; shift 2 ;;
     --min-schema) MIN_SCHEMA=${2:?--min-schema requires a number}; shift 2 ;;
-    --allow-any-bind) ALLOW_ANY_BIND=1; shift ;;
+    --allow-any-bind) shift ;;
     --allow-no-engine) ALLOW_NO_ENGINE=1; shift ;;
     --deep) DEEP=1; shift ;;
     --dry-run) DRY_RUN=1; shift ;;
@@ -64,7 +66,7 @@ done
 url="http://${CHESS_HOST}:${CHESS_PORT}/healthz"
 if [ "$DRY_RUN" -eq 1 ]; then
   printf 'would GET %s and require HTTP 200 JSON status=ok/db ready schema>=%s/engine ok (when present)/pool workers alive\n' "$url" "$MIN_SCHEMA"
-  printf 'would check ss -ltn local listener matches %s:%s (wildcard requires --allow-any-bind)\n' "$CHESS_HOST" "$CHESS_PORT"
+  printf 'would check ss -ltn local listener matches %s:%s or is a wildcard listener on %s\n' "$CHESS_HOST" "$CHESS_PORT" "$CHESS_PORT"
   if [ "$DEEP" -eq 1 ]; then
     printf 'would GET /api/toolbox/info, /api/games, /api/export/games and /api/progress/export for deep checks\n'
   fi
@@ -258,12 +260,10 @@ if command -v ss >/dev/null 2>&1; then
     done <<< "$listeners"
     if [ "$match" -eq 1 ]; then
       pass "bind: listener $expected"
-    elif [ "$wildcard" -eq 1 ] && [ "$ALLOW_ANY_BIND" -eq 1 ]; then
-      pass "bind: wildcard listener allowed ($addrs)"
     elif [ "$wildcard" -eq 1 ]; then
-      fail "bind: wildcard listener ($addrs); expected explicit $expected (use --allow-any-bind to accept)"
+      pass "bind: wildcard listener ($addrs) accepts $CHESS_HOST:$CHESS_PORT"
     else
-      fail "bind: listener(s) $addrs do not match expected $expected"
+      fail "bind: listener(s) $addrs do not match expected $expected or a wildcard on $CHESS_PORT"
     fi
   fi
 else

@@ -4,8 +4,12 @@ Status: current (Wave 3 T3.4 redeploy complete) | Owner: `ops` | Date: 2026-12-3
 
 ## Summary
 
-Tempo runs as a systemd `--user` service on the home host, bound to the LAN address
-`192.168.100.204:8791` (verified free; fallback range 8791-8799). Stockfish 19 is a
+Tempo runs as a systemd `--user` service on the home host, bound to `0.0.0.0:8791`
+(all IPv4 interfaces; `CHESS_HOST=0.0.0.0`) with Host/Origin allowlist
+`localhost,127.0.0.1,::1,192.168.100.204,powerdesk.local,powerdesk`, so
+`http://192.168.100.204:8791`, `http://powerdesk.local:8791` and
+`http://powerdesk:8791` all answer on the LAN (port 8791 verified free; fallback range
+8791-8799). Stockfish 19 is a
 pinned, sha256-verified native binary under `vendor/stockfish/` (gitignored) and is
 never committed. Deploys use a versioned release directory with a `current` symlink;
 rollback is a symlink flip and a service restart. No GitHub Actions, no public
@@ -22,10 +26,14 @@ for rollback.
   probe evidence; L6 LAN/UFW audit artifact `art-20261229-bbcf21` in `Qwarkster/agents`).
   By 2026-12-30, 8790 and 8792 (`towerrpg.service`) are in use; `chess-trainer` remains
   on 8791 and 8793 is free for restore drills.
-- Selected service port: **8791** (`CHESS_HOST=192.168.100.204`, `CHESS_PORT=8791`).
-  If 8791 is taken later, `tools/probe-env.sh` reports the next free port in 8791-8799;
-  update the unit environment and the `projects.chess-trainer.services` registry entry
-  (Wave 3 T3.3).
+- Selected service port: **8791** (`CHESS_HOST=0.0.0.0`, `CHESS_PORT=8791`,
+  `CHESS_ALLOWED_HOSTS=localhost,127.0.0.1,::1,192.168.100.204,powerdesk.local,powerdesk`).
+  Name resolution on the host: `powerdesk` is `127.0.1.1` in `/etc/hosts` (so a single
+  LAN-IP bind refuses it), `powerdesk.local` resolves by mDNS to `192.168.100.204`.
+  `0.0.0.0` accepts loopback (`127.0.1.1`), the LAN interface and `tailscale0`
+  (`100.65.125.62`); other Host names get `403 forbidden_host`. If 8791 is taken later,
+  `tools/probe-env.sh` reports the next free port in 8791-8799; update the unit
+  environment and the `projects.chess-trainer.services` registry entry (Wave 3 T3.3).
 - systemd: user units in `~/.config/systemd/user/`; linger is enabled (`Linger=yes`
   observed 2026-12-29). journald is not running, so logs are files in the state dir.
 - Paths: release root `~/projects/chess-trainer-release` (`releases/<sha>`,
@@ -136,12 +144,13 @@ tools/lan-smoke.sh --host 192.168.100.204 --port 8791
 curl --noproxy '*' -fsS http://192.168.100.204:8791/healthz
 ```
 
-From a second LAN device (phone/laptop): `curl -fsS http://192.168.100.204:8791/healthz`.
-Expect `{"status":"ok",...}`. The unit binds the explicit LAN IP, not `0.0.0.0` and not
-loopback. `lan-smoke.sh` verifies via `ss` that the listener is `192.168.100.204:8791`
-and fails on a wildcard listener unless `--allow-any-bind` is passed. `/healthz` reports
-the schema version plus engine and pool status; on the current release expect
-`schema_version=3`, `db=ready` and `engine.ok=true`.
+From a second LAN device (phone/laptop): `curl -fsS http://powerdesk.local:8791/healthz`
+or `curl -fsS http://192.168.100.204:8791/healthz` (use the literal hostname/IP; a device
+without DNS/mDNS for `powerdesk` needs one of those). Expect `{"status":"ok",...}`. The
+unit binds `0.0.0.0:8791`; `lan-smoke.sh` verifies via `ss` that the listener is either
+the exact `HOST:PORT` bind or a wildcard on `PORT` (`0.0.0.0:8791`), and fails on any
+other mismatch. `/healthz` reports the schema version plus engine and pool status; on
+the current release expect `schema_version=3`, `db=ready` and `engine.ok=true`.
 
 ## Deployed host record (2026-12-30, Wave 3 T3.4 redeploy)
 
@@ -151,13 +160,14 @@ the schema version plus engine and pool status; on the current release expect
 | Previous release | `b1015b0ebc77a68ac10011cde0074545104ee4fa` kept under `releases/` for symlink rollback |
 | Release dir / symlink | `/home/dave/projects/chess-trainer-release/releases/0186760...`; `current -> releases/0186760...`; `vendor -> shared/vendor` |
 | Stockfish | `shared/vendor/stockfish/stockfish` sha256 `0f83d24cc46d2c66c60f16001af5444873bc112b7d028594513426894c12da19`, `uciok`/`readyok`; unchanged |
-| Unit files | `~/.config/systemd/user/chess-trainer{,-backup}.service`, `chess-trainer-backup.timer` unchanged (byte-identical to `deploy/systemd/`); `default.target.wants` and `timers.target.wants` symlinks present |
+| Unit files | `~/.config/systemd/user/chess-trainer.service` updated 2026-12-30 for hostname access (`CHESS_HOST=0.0.0.0`, `CHESS_ALLOWED_HOSTS=...powerdesk.local,powerdesk`) and byte-identical to this branch's `deploy/systemd/chess-trainer.service`; backup units unchanged; `default.target.wants` and `timers.target.wants` symlinks present. The live release `0186760` copy of `deploy/systemd/` and `tools/lan-smoke.sh` still predates this change until the next redeploy (its `lan-smoke.sh` needs `--allow-any-bind` for the wildcard bind) |
 | Service | `chess-trainer.service` `active (running)`, `enabled`, MainPID 2319193, `NRestarts=0` after restart |
 | Timer | `chess-trainer-backup.timer` `active (waiting)`, `enabled`, next elapse 2026-12-31 03:41:39 EST |
 | Linger | `Linger=yes`; `loginctl enable-linger dave` not needed |
-| LAN bind | `ss -ltn` shows `192.168.100.204:8791` only (no wildcard/tailnet listener) |
-| Health | host namespace `/healthz`: HTTP 200 `status=ok db=ready schema_version=3 engine.ok=true`; pools `play`/`analysis` workers alive |
-| Deep LAN smoke | `current/tools/lan-smoke.sh --host 192.168.100.204 --port 8791 --deep` in host namespace: all PASS (health schema=3 engine=ok, latency 2 ms, toolbox schema=3, games total=1, games export `tempo.games.v1`, progress export `tempo.progress.v1`, bind matched, 0 warnings, exit 0) |
+| LAN bind | `ss -ltn` shows `0.0.0.0:8791` (all IPv4 interfaces: loopback, `wlx94a67e766502` LAN, `tailscale0`; no IPv6 wildcard listener). The earlier T3.4 bind was explicit `192.168.100.204:8791`, which refused `powerdesk` (127.0.1.1) and any hostname resolving off the LAN IP |
+| Host allowlist | `Environment=CHESS_ALLOWED_HOSTS=localhost,127.0.0.1,::1,192.168.100.204,powerdesk.local,powerdesk` in the unit (host unit byte-identical to `deploy/systemd/chess-trainer.service` after `daemon-reload` + restart). Defaults in `server/http/security.py` stay host-generic; the names are config-driven |
+| Health | host namespace `/healthz`: HTTP 200 `status=ok db=ready schema_version=3 engine.ok=true`; pools `play`/`analysis` workers alive; `Host: powerdesk.local:8791`, `Host: powerdesk:8791` and `http://powerdesk.local:8791/healthz` all 200 (no `forbidden_host`); an unlisted Host returns 403 `forbidden_host` |
+| Deep LAN smoke | updated worktree `tools/lan-smoke.sh --host 192.168.100.204 --port 8791 --deep` in host namespace: all PASS (health schema=3 engine=ok, latency 1 ms, toolbox schema=3, games total=1, games export `tempo.games.v1`, progress export `tempo.progress.v1`, bind wildcard `0.0.0.0:8791` PASS, 0 warnings, exit 0). The release `0186760` copy predates wildcard acceptance and needs `--allow-any-bind` until the next redeploy |
 | Opening lookup | live `/api/openings/lookup?play=e4` HTTP 200 `{"eco":"B00","name":"King's Pawn Game","matched":true,...}` in 0.172 s; T3.3 defect fixed by `343bcc4` + #11 |
 | Schema migration | v2 -> v3 applied on first start; `maintenance_runs` records `migration` id=1 (`from_version=2`, `to_version=3`, `applied_versions=[3]`); pre-migration backup `pre-migration-v2-20261230T145915520755Z.db` (184320 bytes, sha256 `cc206f99aed4fe13658c186059123dab7028badf3d0007c6a57a33b6586b005d`, `.sha256` sidecar, `integrity_check=ok`) and older `pre-migration-v1-20261230T031546916344Z.db` retained |
 | Backup | post-deploy `chess-trainer-backup.service` run: `chess-2026-12-30.db` schema_version=3, size 212992, sha256 `21a2c31fb10f910a3b29910d84cd61d2a264fab6d9cc946c4d63625aed7cc998`, `integrity_check=ok`, identical second copy under `~/backups/chess-trainer/`; games=1, progress event present |
@@ -197,10 +207,16 @@ The backup timer may stay enabled while the service is stopped.
 
 ## LAN trust boundary (no port-forward)
 
-- LAN-only: bind `192.168.100.204:8791` explicitly; do not use `CHESS_HOST=0.0.0.0`
-  unless a LAN-only firewall rule is in place. No router port-forward, no DMZ, no
-  Tailscale Funnel and no public reverse proxy. A tailnet interface does not receive the
-  listener because the bind is the LAN IP.
+- LAN-only: the unit binds `0.0.0.0:8791` (host `ss -ltn` 2026-12-30) so `powerdesk`
+  (127.0.1.1 via `/etc/hosts`), `powerdesk.local` (mDNS 192.168.100.204) and the LAN IP
+  all answer; the Host/Origin allowlist is
+  `localhost,127.0.0.1,::1,192.168.100.204,powerdesk.local,powerdesk`. A wildcard bind
+  also listens on `tailscale0` (`100.65.125.62`): that is a private tailnet interface,
+  not public exposure, and an unlisted Host such as the raw tailnet IP is rejected. No
+  router port-forward, no DMZ, no Tailscale Funnel and no public reverse proxy. UFW was
+  found inactive on 2026-12-30 (`/etc/ufw/ufw.conf` `ENABLED=no`), so it was not the
+  cause of the LAN failures; if enabled later, allow SSH plus `192.168.100.0/24 ->
+  8791/tcp`, and decide whether tailnet stays allowed.
 - Unauthenticated household LAN: any device on `192.168.100.0/24` can reach and use the
   trainer (same norm as OT-Python on 6001; `art-20261229-bbcf21` and
   `docs/tailscale-runbook.md` in `Qwarkster/agents`). LAN scope is not authentication;
@@ -226,3 +242,7 @@ The backup timer may stay enabled while the service is stopped.
   in the paired `Qwarkster/agents` PR; re-flip the release after any later merges, then
   re-run `tools/lan-smoke.sh --deep` and the restore drill. On this host use a free
   restore-drill port (8793; 8792 is occupied by `towerrpg.service`).
+- LAN hostname access (`powerdesk.local:8791` / `powerdesk:8791`) is fixed on the host
+  unit and in this PR; the operator second-device curl can now use
+  `http://powerdesk.local:8791/healthz` or the LAN IP. If another hostname is added
+  later, append it to `CHESS_ALLOWED_HOSTS` in the unit (no code change).

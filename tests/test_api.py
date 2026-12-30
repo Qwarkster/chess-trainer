@@ -209,6 +209,31 @@ class HealthAndStaticTests(ApiTestCase):
         finally:
             conn.close()
 
+    def test_configured_hostname_allowlist(self) -> None:
+        srv = ServerFixture(
+            allowed_hosts=(
+                "localhost,127.0.0.1,::1,192.168.100.204,powerdesk.local,powerdesk"
+            )
+        )
+        self.addCleanup(srv.close)
+        for host in ("powerdesk.local:8791", "powerdesk:8791"):
+            with self.subTest(host=host):
+                status, _, _ = srv.request("GET", "/healthz", headers={"Host": host})
+                self.assertEqual(status, 200)
+        status, _, raw = srv.request(
+            "GET", "/healthz", headers={"Host": "powerdesk.evil:8791"}
+        )
+        self.assertEqual(status, 403)
+        self.assertEqual(json.loads(raw)["error"]["code"], "forbidden_host")
+        status, _, raw = srv.request(
+            "POST",
+            "/api/engine/cancel",
+            {"analysis_id": "missing"},
+            headers={"Origin": "http://powerdesk.local:8791"},
+        )
+        self.assertEqual(status, 404)
+        self.assertEqual(json.loads(raw)["error"]["code"], "unknown_analysis")
+
     def test_origin_and_fetch_site_allowlist(self) -> None:
         body = {"analysis_id": "missing"}
         status, _, payload = self.json_request(
