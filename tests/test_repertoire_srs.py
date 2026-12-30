@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import tempfile
 import unittest
 import urllib.parse
@@ -26,6 +27,7 @@ from server.repertoire import (
 from server.store import open_store
 
 OPENINGS_FIXTURE = Path(__file__).resolve().parent / "fixtures" / "openings"
+REPO_OPENINGS = Path(__file__).resolve().parent.parent / "data" / "openings"
 NOW = "2026-12-29T12:00:00Z"
 
 
@@ -106,6 +108,37 @@ class OpeningIndexTests(unittest.TestCase):
         a = "rnbqkbnr/pppp1ppp/8/4p3/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1"
         b = "rnbqkbnr/pppp1ppp/8/4p3/8/8/PPPPPPPP/RNBQKBNR w KQkq - 17 42"
         self.assertEqual(epd_key(a), epd_key(b))
+
+    def test_repo_index_json_entries_load_despite_int_rows(self) -> None:
+        payload = json.loads((REPO_OPENINGS / "index.json").read_text(encoding="utf-8"))
+        self.assertIsInstance(payload["rows"], int)
+        self.assertIsInstance(payload["entries"], list)
+        index = OpeningIndex(REPO_OPENINGS)
+        self.assertTrue(index.has_data())
+        self.assertEqual(index.files(), ["index.json"])
+        self.assertEqual(index.line_count(), len(payload["entries"]))
+        e4 = index.lookup_play("e2e4")
+        self.assertTrue(e4["matched"])
+        self.assertEqual(e4["eco"], "B00")
+        e4e5 = index.lookup_play("e2e4 e7e5")
+        self.assertTrue(e4e5["matched"])
+        self.assertEqual(e4e5["eco"], "C20")
+        nf3 = index.lookup_play("e2e4 e7e5 g1f3")
+        self.assertTrue(nf3["matched"])
+        self.assertEqual(nf3["eco"], "C40")
+        self.assertEqual(nf3["ply"], 3)
+
+    def test_index_json_with_only_int_rows_is_tolerated(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            Path(tmp, "index.json").write_text(
+                json.dumps({"schema": "tempo.openings.index.v1", "rows": 5, "positions": 5}),
+                encoding="utf-8",
+            )
+            index = OpeningIndex(tmp)
+            self.assertTrue(index.has_data())
+            self.assertEqual(index.line_count(), 0)
+            result = index.lookup_play("e2e4")
+            self.assertFalse(result["matched"])
 
 
 class RepertoireStoreTests(unittest.TestCase):
@@ -191,6 +224,34 @@ class RepertoireApiTests(unittest.TestCase):
         self.assertEqual(payload["error"]["code"], "invalid_fen")
         status, _, payload = self.srv.json_request("GET", "/api/openings/lookup")
         self.assertEqual(status, 400)
+
+    def test_openings_lookup_api_with_entries_index_json(self) -> None:
+        board = Board()
+        board.push(board.parse_uci("e2e4"))
+        payload = {
+            "schema": "tempo.openings.index.v1",
+            "rows": 1,
+            "positions": 1,
+            "entries": [
+                {
+                    "epd": epd_key(board.fen()),
+                    "eco": "B00",
+                    "name": "King's Pawn Game",
+                    "pgn": "1. e4",
+                    "plies": 1,
+                    "src": "a.tsv",
+                }
+            ],
+        }
+        with tempfile.TemporaryDirectory() as tmp:
+            Path(tmp, "index.json").write_text(json.dumps(payload), encoding="utf-8")
+            srv = Wave2ServerFixture(openings_dir=tmp)
+            self.addCleanup(srv.close)
+            status, _, result = srv.json_request("GET", "/api/openings/lookup?play=e2e4")
+        self.assertEqual(status, 200)
+        self.assertTrue(result["matched"])
+        self.assertEqual(result["eco"], "B00")
+        self.assertEqual(result["name"], "King's Pawn Game")
 
     def test_repertoire_crud_and_review_api(self) -> None:
         status, _, created = self.srv.json_request(
