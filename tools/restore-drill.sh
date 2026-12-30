@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Restore drill for Tempo: restore the newest snapshot to a scratch dir,
 # PRAGMA integrity_check, boot the server on an alternate port against it, and
-# smoke /healthz (plus optional game/opening API probes when implemented).
+# smoke /healthz, games, opening lookup, progress record and engine analysis.
 set -euo pipefail
 IFS=$'\n\t'
 umask 077
@@ -16,6 +16,11 @@ PORT="${CHESS_RESTORE_PORT:-8792}"
 APP_DIR="$REPO_ROOT"
 KEEP_SCRATCH=0
 DRY_RUN=0
+EXPECT_GAME_ID=""
+EXPECT_PROGRESS_KIND=""
+EXPECT_PROGRESS_MARKER=""
+OPENINGS_DIR_ARG=""
+ENGINE_DEPTH="${CHESS_RESTORE_ENGINE_DEPTH:-6}"
 scratch=""
 server_pid=""
 
@@ -23,13 +28,20 @@ usage() {
   cat <<'EOF'
 Usage: tools/restore-drill.sh [--backup-dir DIR] [--snapshot FILE] [--port 8792]
                               [--app-dir DIR] [--data-dir DIR]
+                              [--expect-game-id ID] [--expect-progress-kind KIND]
+                              [--expect-progress-marker MARKER]
+                              [--openings-dir DIR] [--engine-depth N]
                               [--keep-scratch] [--dry-run]
 
 Copies the newest backups/chess-YYYY-MM-DD.db snapshot (or --snapshot) into a
 scratch dir, runs PRAGMA integrity_check, starts `python3 -m server.app` on an
 alternate port with CHESS_DATA_DIR pointed at the scratch copy, waits for
-/healthz, and probes optional game/opening endpoints when present. The scratch
-dir is removed unless --keep-scratch is given.
+/healthz, then requires GET /api/games, GET /api/openings/lookup, a progress
+event probe and a Stockfish analysis search (POST /api/engine/analyze -> bestmove).
+Optional expectations verify a seeded game id and a seeded progress event kind/
+payload marker. --openings-dir sets CHESS_OPENINGS_DIR for the scratch server;
+--engine-depth sets the analysis depth (default 6). The scratch dir is removed
+unless --keep-scratch is given.
 EOF
 }
 
@@ -40,6 +52,11 @@ while [ $# -gt 0 ]; do
     --port) PORT=${2:?--port requires a number}; shift 2 ;;
     --app-dir) APP_DIR=${2:?--app-dir requires a directory}; shift 2 ;;
     --data-dir) DATA_DIR=${2:?--data-dir requires a directory}; shift 2 ;;
+    --expect-game-id) EXPECT_GAME_ID=${2:?--expect-game-id requires an id}; shift 2 ;;
+    --expect-progress-kind) EXPECT_PROGRESS_KIND=${2:?--expect-progress-kind requires a kind}; shift 2 ;;
+    --expect-progress-marker) EXPECT_PROGRESS_MARKER=${2:?--expect-progress-marker requires a marker}; shift 2 ;;
+    --openings-dir) OPENINGS_DIR_ARG=${2:?--openings-dir requires a directory}; shift 2 ;;
+    --engine-depth) ENGINE_DEPTH=${2:?--engine-depth requires a number}; shift 2 ;;
     --keep-scratch) KEEP_SCRATCH=1; shift ;;
     --dry-run) DRY_RUN=1; shift ;;
     -h|--help) usage; exit 0 ;;
@@ -89,6 +106,21 @@ if [ ! -f "$APP_DIR/server/app.py" ]; then
   echo "restore-drill: server not found under --app-dir: $APP_DIR/server/app.py" >&2
   exit 2
 fi
+case "$ENGINE_DEPTH" in
+  ''|*[!0-9]*) echo "restore-drill: --engine-depth must be numeric, got '$ENGINE_DEPTH'" >&2; exit 2 ;;
+esac
+if [ "$ENGINE_DEPTH" -lt 1 ] || [ "$ENGINE_DEPTH" -gt 40 ]; then
+  echo "restore-drill: --engine-depth out of range 1..40: $ENGINE_DEPTH" >&2
+  exit 2
+fi
+if [ -n "$EXPECT_PROGRESS_MARKER" ] && [ -z "$EXPECT_PROGRESS_KIND" ]; then
+  echo "restore-drill: --expect-progress-marker requires --expect-progress-kind" >&2
+  exit 2
+fi
+if [ -n "$OPENINGS_DIR_ARG" ] && [ ! -d "$OPENINGS_DIR_ARG" ]; then
+  echo "restore-drill: --openings-dir not found: $OPENINGS_DIR_ARG" >&2
+  exit 2
+fi
 
 if [ -n "$SNAPSHOT" ]; then
   [ -f "$SNAPSHOT" ] || { echo "restore-drill: snapshot not found: $SNAPSHOT" >&2; exit 2; }
@@ -127,7 +159,8 @@ if [ "$DRY_RUN" -eq 1 ]; then
 would restore: $SNAPSHOT -> <scratch>/data/chess.db (mode 0600)
 would verify: PRAGMA integrity_check on <scratch>/data/chess.db
 would start: cd $APP_DIR && CHESS_DATA_DIR=<scratch>/data python3 -m server.app --host 127.0.0.1 --port $PORT
-would smoke: GET http://127.0.0.1:$PORT/healthz; optional /api/games and /api/openings/lookup when implemented
+would smoke: GET http://127.0.0.1:$PORT/healthz, /api/games, /api/openings/lookup, /api/progress/events and /api/engine/analyze depth=$ENGINE_DEPTH
+would check: expect_game_id='${EXPECT_GAME_ID:-<any>}' expect_progress_kind='${EXPECT_PROGRESS_KIND:-<any>}' expect_progress_marker='${EXPECT_PROGRESS_MARKER:-<any>}' openings_dir='${OPENINGS_DIR_ARG:-<app data>}'
 would clean up: scratch dir and server process
 EOF
   exit 0
@@ -161,8 +194,11 @@ PY
 log="$scratch/server.log"
 (
   cd "$APP_DIR"
-  CHESS_DATA_DIR="$scratch/data" \
-  CHESS_ENGINE_PATH="${CHESS_ENGINE_PATH:-$APP_DIR/vendor/stockfish/stockfish}" \
+  export CHESS_DATA_DIR="$scratch/data"
+  export CHESS_ENGINE_PATH="${CHESS_ENGINE_PATH:-$APP_DIR/vendor/stockfish/stockfish}"
+  if [ -n "$OPENINGS_DIR_ARG" ]; then
+    export CHESS_OPENINGS_DIR="$OPENINGS_DIR_ARG"
+  fi
   exec python3 -m server.app --host 127.0.0.1 --port "$PORT"
 ) >"$log" 2>&1 &
 server_pid=$!
@@ -204,35 +240,127 @@ if isinstance(engine, dict) and "ok" in engine and engine["ok"] is not True:
 print(f"restore-drill: healthz=ok version={payload.get('version')} db={db} engine={'ok' if isinstance(engine, dict) and engine.get('ok') else 'n/a'}")
 PY
 
-python3 - "http://127.0.0.1:$PORT" <<'PY'
+python3 - "$health" "http://127.0.0.1:$PORT" "$EXPECT_GAME_ID" "$EXPECT_PROGRESS_KIND" "$EXPECT_PROGRESS_MARKER" "$ENGINE_DEPTH" <<'PY'
+import json
 import sys
 import urllib.error
+import urllib.parse
 import urllib.request
 
-base = sys.argv[1]
-probes = [
-    ("games", "/api/games"),
-    ("openings", "/api/openings/lookup?fen=rnbqkbnr%2Fpppppppp%2F8%2F8%2F8%2F8%2FPPPPPPPP%2FRNBQKBNR%20w%20KQkq%20-%200%201"),
-]
+health = json.loads(sys.argv[1])
+base = sys.argv[2]
+expect_game_id = sys.argv[3]
+expect_kind = sys.argv[4]
+expect_marker = sys.argv[5]
+engine_depth = int(sys.argv[6])
 opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 failed = False
-for label, path in probes:
-    try:
-        with opener.open(base + path, timeout=5) as resp:
-            body = resp.read(200).decode("utf-8", "replace")
-            print(f"restore-drill: api {label}=ok status={resp.status} body={body[:80]}")
-    except urllib.error.HTTPError as exc:
-        if exc.code in (404, 405, 501):
-            print(f"restore-drill: api {label}=skipped (status {exc.code}; not implemented at this revision)")
+
+
+def get_json(path, *, data=None, timeout=60):
+    headers = {"Accept": "application/json"}
+    body = None
+    if data is not None:
+        body = json.dumps(data).encode("utf-8")
+        headers["Content-Type"] = "application/json"
+    req = urllib.request.Request(base + path, data=body, headers=headers)
+    return opener.open(req, timeout=timeout)
+
+
+def fail(label, message):
+    global failed
+    print(f"restore-drill: api {label}=FAIL {message}", file=sys.stderr)
+    failed = True
+
+
+try:
+    with get_json("/api/games", timeout=5) as resp:
+        games = json.loads(resp.read().decode("utf-8"))
+    items = games.get("games") if isinstance(games, dict) else None
+    if not isinstance(items, list):
+        fail("games", "payload missing games[]")
+    else:
+        ids = [str(item.get("id")) for item in items if isinstance(item, dict)]
+        if expect_game_id and expect_game_id not in ids:
+            fail("games", f"expected game id {expect_game_id!r} not in restored games {ids}")
         else:
-            print(f"restore-drill: api {label}=FAIL status={exc.code}", file=sys.stderr)
-            failed = True
+            print(f"restore-drill: api games=ok total={games.get('total', len(items))} expected_present={bool(expect_game_id)}")
+except Exception as exc:  # noqa: BLE001 - report probe failure
+    fail("games", f"error={exc}")
+
+try:
+    query = urllib.parse.urlencode({"play": "e2e4"})
+    with get_json(f"/api/openings/lookup?{query}", timeout=60) as resp:
+        opening = json.loads(resp.read().decode("utf-8"))
+    has_openings = bool((health.get("data") or {}).get("openings"))
+    matched = opening.get("matched") if isinstance(opening, dict) else None
+    if not isinstance(matched, bool):
+        fail("openings", f"payload missing matched boolean: {opening!r}")
+    elif has_openings and not matched:
+        fail("openings", f"matched=false with opening data present: {opening!r}")
+    else:
+        print(f"restore-drill: api openings=ok matched={str(matched).lower()} eco={opening.get('eco')} name={opening.get('name')!r}")
+except Exception as exc:  # noqa: BLE001 - report probe failure
+    fail("openings", f"error={exc}")
+
+try:
+    with get_json("/api/progress/events?limit=1", timeout=5) as resp:
+        events = json.loads(resp.read().decode("utf-8"))
+    listed = events.get("events") if isinstance(events, dict) else None
+    if not isinstance(listed, list):
+        fail("progress", "payload missing events[]")
+    else:
+        print(f"restore-drill: api progress=ok events_probe={len(listed)}")
+    if expect_kind:
+        query = urllib.parse.urlencode({"kind": expect_kind})
+        with get_json(f"/api/progress/events?{query}", timeout=5) as resp:
+            matching = json.loads(resp.read().decode("utf-8"))
+        rows = matching.get("events") if isinstance(matching, dict) else None
+        if not isinstance(rows, list) or not rows:
+            fail("progress", f"expected kind {expect_kind!r} not found in restored progress_events")
+        elif expect_marker and not any(
+            isinstance(row, dict) and (row.get("payload") or {}).get("marker") == expect_marker
+            for row in rows
+        ):
+            fail("progress", f"expected marker {expect_marker!r} not found for kind {expect_kind!r}")
+        else:
+            print(f"restore-drill: api progress_record=ok kind={expect_kind} count={len(rows)} marker={'present' if expect_marker else 'n/a'}")
+except Exception as exc:  # noqa: BLE001 - report probe failure
+    fail("progress", f"error={exc}")
+
+engine = health.get("engine")
+if not isinstance(engine, dict) or engine.get("ok") is not True:
+    fail("engine", f"engine not ok in /healthz: {engine!r}")
+else:
+    try:
+        with get_json(
+            "/api/engine/analyze",
+            data={"fen": None, "moves": [], "depth": engine_depth, "multipv": 1},
+            timeout=30,
+        ) as resp:
+            started = json.loads(resp.read().decode("utf-8"))
+        analysis_id = started.get("analysis_id")
+        if not isinstance(analysis_id, str) or not analysis_id:
+            fail("engine", f"analysis start missing analysis_id: {started!r}")
+        else:
+            with opener.open(f"{base}/api/engine/analyze/{analysis_id}/events", timeout=60) as resp:
+                raw = resp.read().decode("utf-8", "replace")
+            events = [json.loads(line) for line in raw.splitlines() if line.strip()]
+            best = [event for event in events if event.get("type") == "bestmove"]
+            infos = [event for event in events if event.get("type") == "info"]
+            if not best or not best[-1].get("bestmove"):
+                fail("engine", f"analysis {analysis_id} produced no bestmove event")
+            else:
+                print(
+                    f"restore-drill: api engine=ok bestmove={best[-1]['bestmove']} "
+                    f"depth={engine_depth} info_lines={len(infos)}"
+                )
     except Exception as exc:  # noqa: BLE001 - report probe failure
-        print(f"restore-drill: api {label}=FAIL error={exc}", file=sys.stderr)
-        failed = True
+        fail("engine", f"error={exc}")
+
 raise SystemExit(1 if failed else 0)
 PY
 
 end_ns=$(date +%s%N)
 elapsed_ms=$(( (end_ns - start_ns) / 1000000 ))
-printf 'PASS restore-drill: snapshot=%s integrity_check=ok healthz=ok elapsed_ms=%s port=%s\n' "$SNAPSHOT" "$elapsed_ms" "$PORT"
+printf 'PASS restore-drill: snapshot=%s integrity_check=ok healthz=ok api_probes=games,openings,progress,engine elapsed_ms=%s port=%s\n' "$SNAPSHOT" "$elapsed_ms" "$PORT"
