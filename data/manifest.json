@@ -1,0 +1,157 @@
+{
+  "datasets": {
+    "openings": {
+      "attribution": "Opening names from lichess-org/chess-openings (CC0 1.0).",
+      "count": 3865,
+      "files": {
+        "a.tsv": {
+          "bytes": 67257,
+          "rows": 823,
+          "sha256": "3282e4c9155289a29224f9a85fba0decb46efa35c2fa5e39662d2ac48fb0f793"
+        },
+        "b.tsv": {
+          "bytes": 78137,
+          "rows": 781,
+          "sha256": "1caf6e1d6c95bb98a146d2fbd762aec8509941bc690629a7b32a97a236d7f6e1"
+        },
+        "c.tsv": {
+          "bytes": 132303,
+          "rows": 1250,
+          "sha256": "ebae9b555b1d2b9384865f6085ee51c30779aa5d4572d447901b43d173a3f571"
+        },
+        "d.tsv": {
+          "bytes": 73318,
+          "rows": 644,
+          "sha256": "1cf4057a8aece94f27bb3f278ad410ee2844831a642364eeceaafa091dbcceda"
+        },
+        "e.tsv": {
+          "bytes": 44059,
+          "rows": 367,
+          "sha256": "c77173d82ed8a4a08605857b2cabf93bdbd18d208c8158c38029ae4fbb6085f7"
+        }
+      },
+      "index": {
+        "bytes": 862161,
+        "path": "data/openings/index.json",
+        "sha256": "522d6c5a67c5184290a7d2e8c56aebf1df80e07587adb29e60525d09cc6067ac"
+      },
+      "licence": "CC0-1.0",
+      "licence_file": "data/openings/COPYING.txt",
+      "licence_url": "https://github.com/lichess-org/chess-openings/blob/468fab651fdf9d85683f1536b60a90c069b45c32/COPYING.txt",
+      "name": "lichess-org/chess-openings",
+      "rows": 3865,
+      "schema": "tempo.openings.v1",
+      "source": {
+        "commit": "468fab651fdf9d85683f1536b60a90c069b45c32",
+        "repository": "https://github.com/lichess-org/chess-openings",
+        "retrieved": "2026-12-30"
+      }
+    },
+    "puzzles": {
+      "attribution": "Puzzles and game database exports from Lichess (CC0 1.0); subset selected by Tempo.",
+      "columns": [
+        "PuzzleId",
+        "FEN",
+        "Moves",
+        "Rating",
+        "RatingDeviation",
+        "Popularity",
+        "NbPlays",
+        "Themes",
+        "GameUrl",
+        "OpeningTags",
+        "DailyDate"
+      ],
+      "count": 30000,
+      "file": {
+        "bytes": 2017654,
+        "compressed": "gzip",
+        "path": "data/puzzles/puzzles.csv.gz",
+        "sha256": "567213475b92dad1737bc649692938662ed16233288ec44d305a75f43a0c0ec6",
+        "uncompressed_bytes": 5740889,
+        "uncompressed_sha256": "c5132a93269e31b4083a948746f0774c7ff9c362a9ddb08581ac43971511e2da"
+      },
+      "licence": "CC0-1.0",
+      "licence_file": "data/puzzles/COPYING.txt",
+      "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "name": "Lichess puzzle database subset",
+      "schema": "tempo.puzzles.v1",
+      "selection": {
+        "band_targets": {
+          "1200-1499": 5000,
+          "1500-1799": 5000,
+          "1800-2099": 5000,
+          "2100-2400": 5000,
+          "600-899": 5000,
+          "900-1199": 5000
+        },
+        "count": 30000,
+        "hash_key": "big-endian first 8 bytes of sha256(PuzzleId); smallest values win",
+        "max_rating_deviation": 100,
+        "method": "deterministic sha256(PuzzleId) sample within each rating band",
+        "min_nb_plays": 100,
+        "min_popularity": 70,
+        "moves_plies_max": 12,
+        "moves_plies_min": 2,
+        "rating_bands": [
+          [
+            600,
+            899
+          ],
+          [
+            900,
+            1199
+          ],
+          [
+            1200,
+            1499
+          ],
+          [
+            1500,
+            1799
+          ],
+          [
+            1800,
+            2099
+          ],
+          [
+            2100,
+            2400
+          ]
+        ],
+        "rating_max": 2400,
+        "rating_min": 600,
+        "requirements": [
+          "FEN parses in server.chess",
+          "every UCI move in Moves is legal in sequence (Moves[0] is the opponent setup move)",
+          "sequence ends on the player's move",
+          "mate/mateInN puzzles end in checkmate with N player moves",
+          "PuzzleId and (FEN, Moves) are unique"
+        ]
+      },
+      "source": {
+        "bytes": 311006374,
+        "page": "https://database.lichess.org/#puzzles",
+        "retrieved": "2026-12-30",
+        "rows": 6217718,
+        "sha256": "5ca83388981ff2f480ebc2e18f532bef820ec89312ec0583cd5c19a9d52ef12a",
+        "url": "https://database.lichess.org/lichess_db_puzzle.csv.zst"
+      },
+      "validation": {
+        "band_counts": {
+          "1200-1499": 5000,
+          "1500-1799": 5000,
+          "1800-2099": 5000,
+          "2100-2400": 5000,
+          "600-899": 5000,
+          "900-1199": 5000
+        },
+        "eligible_rows_in_source": 4151313,
+        "invalid_candidates_skipped": 30,
+        "rules": "server.chess in-house rules engine (pure stdlib)"
+      }
+    }
+  },
+  "generated": "2026-12-30",
+  "schema": "tempo.data.v1"
+}
