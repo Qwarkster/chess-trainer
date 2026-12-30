@@ -49,6 +49,7 @@
   --color-hero: #0F2B2C;
   --color-hero2: #122029;
 }
+}
 :root[data-theme='dark'] {
   --color-bg: #0C1218;
   --color-bg2: #090E13;

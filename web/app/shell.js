@@ -27,6 +27,7 @@ export const NAV_STUDY = [
 export const NAV_WORKSPACE = [
   { path: '/tools', label: 'Toolbox', icon: 'toolbox' },
   { path: '/settings', label: 'Settings', icon: 'settings' },
+  { path: '/about', label: 'About', icon: 'info' },
 ];
 
 export const MOBILE_TABS = [
@@ -46,6 +47,7 @@ export const ROUTE_META = {
   '/library': { title: 'Library', subtitle: 'Saved games, PGN import and history' },
   '/tools': { title: 'Toolbox', subtitle: 'FEN, PGN, tablebase and board editor tools' },
   '/settings': { title: 'Settings', subtitle: 'Appearance, board, accessibility and licences' },
+  '/about': { title: 'About', subtitle: 'Version, licences, data provenance and notices' },
 };
 
 const DESTINATION_BY_KEY = ['/', '/play', '/analyze', '/puzzles', '/openings', '/library', '/tools'];
@@ -246,9 +248,12 @@ export function buildShell({ activePath = '/', title, subtitle, engineInfo = nul
     };
     const boardMap = keyboardMap?.board || {
       'Arrow keys': 'roving focus across squares', 'Enter/Space': 'select piece then move to highlighted square',
-      U: 'takeback', H: 'hint', F: 'flip board', R: 'resign (confirm)',
+      U: 'takeback', H: 'hint', F: 'flip board', R: 'resign (confirm)', 'N/P': 'next/previous move (analysis)', '[ / ]': 'ply step',
     };
-    for (const [name, map] of [['Global', globalMap], ['Board', boardMap]]) {
+    const extraMaps = Object.entries(keyboardMap || {})
+      .filter(([name]) => !['global', 'board'].includes(name) && name !== 'schema')
+      .map(([name, map]) => [name.charAt(0).toUpperCase() + name.slice(1), map]);
+    for (const [name, map] of [['Global', globalMap], ['Board', boardMap], ...extraMaps]) {
       const rows = Object.entries(map).map(([key, desc]) => h('tr', {},
         h('th', { scope: 'row' }, h('kbd', null, key)),
         h('td', null, desc),
@@ -277,6 +282,15 @@ export function buildShell({ activePath = '/', title, subtitle, engineInfo = nul
       { label: 'Toggle light or dark theme', hint: 'Appearance', action: toggleTheme },
       { label: 'Keyboard shortcuts', hint: '?', action: showShortcuts },
       { label: 'Play vs engine — start a new game', hint: 'Play', path: '/play' },
+      { label: 'Analyse latest game', hint: 'Analyze', path: '/analyze' },
+      { label: 'Start a tactics puzzle', hint: 'Puzzles', path: '/puzzles' },
+      { label: 'Start endgame drills', hint: 'Puzzles', path: '/puzzles?mode=endgames' },
+      { label: 'Practise a custom FEN', hint: 'Puzzles', path: '/puzzles?mode=custom' },
+      { label: 'Drill opening repertoire', hint: 'Openings', path: '/openings' },
+      { label: 'Open board editor', hint: 'Toolbox', path: '/tools?tool=editor' },
+      { label: 'Tablebase lookup', hint: 'Toolbox', path: '/tools?tool=tablebase' },
+      { label: 'Import games to library', hint: 'Library', path: '/library' },
+      { label: 'About Tempo', hint: 'About', path: '/about' },
     ];
     const input = h('input', {
       type: 'search',

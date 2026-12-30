@@ -20,6 +20,21 @@ const DEFAULT_THEME = {
   check: '#F07171', accent: '#33D6C2', dot: '#33D6C2', ring: '#33D6C2', shapeCues: false,
 };
 
+export function softwareWebGL() {
+  try {
+    const probe = document.createElement('canvas');
+    const gl = probe.getContext('webgl2');
+    if (!gl) return false;
+    const ext = gl.getExtension('WEBGL_debug_renderer_info');
+    const name = String(ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : '');
+    const lose = gl.getExtension('WEBGL_lose_context');
+    if (lose) lose.loseContext();
+    return /swiftshader|llvmpipe|software|basic render/i.test(name);
+  } catch {
+    return false;
+  }
+}
+
 export function webgl2Available() {
   try {
     const probe = document.createElement('canvas');
@@ -58,7 +73,10 @@ export class Board3D {
     this.orbit = { azimuth: 0, polar: 0.62, radius: 13.0, targetY: 0.35 };
     this.stats = { fps: 0, drawCalls: 0, triangles: 0 };
     this.frames = 0;
+    this.renderCount = 0;
+    this.needsRender = false;
     this.fpsWindowStart = 0;
+    this.fpsWarmedUp = false;
     this.pointers = new Map();
     this.drag = null;
     this.overlayDirty = true;
@@ -78,11 +96,13 @@ export class Board3D {
     const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js');
     this.THREE = THREE;
     const loader = new GLTFLoader();
+    this.softwareRenderer = softwareWebGL();
+    this.internalScale = this.softwareRenderer ? 0.65 : 1;
     let renderer;
     try {
       renderer = new THREE.WebGLRenderer({
         canvas,
-        antialias: true,
+        antialias: !this.softwareRenderer,
         alpha: false,
         powerPreference: 'high-performance',
         preserveDrawingBuffer: true,
@@ -94,7 +114,7 @@ export class Board3D {
       throw err;
     }
     this.renderer = renderer;
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2) * this.internalScale);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.05;
@@ -179,6 +199,7 @@ export class Board3D {
     }
     this.resize();
     this.mounted = true;
+    this.needsRender = true;
     if (this.state) this._applyState();
     this._renderFrame(performance.now());
     this._startLoop();
@@ -244,6 +265,8 @@ export class Board3D {
     if (this.mounted) {
       this._disposeBoardTop();
       this._createBoardTop();
+      this.needsRender = true;
+      this.overlayDirty = true;
       this._updateOverlay();
     }
   }
@@ -256,6 +279,7 @@ export class Board3D {
   _applyState() {
     if (!this.mounted || !this.state) return;
     this._renderPieces(this.state.pieces || {});
+    this.needsRender = true;
     this.overlayDirty = true;
     this._updateOverlay();
   }
@@ -304,6 +328,7 @@ export class Board3D {
       this.camera.lookAt(0, targetY, 0.35);
     }
     this.camera.updateMatrixWorld();
+    this.needsRender = true;
     this.overlayDirty = true;
   }
 
@@ -496,6 +521,7 @@ export class Board3D {
     const width = Math.max(1, this.canvas.clientWidth || this.container.clientWidth || 1);
     const height = Math.max(1, this.canvas.clientHeight || this.container.clientHeight || 1);
     this.renderer.setSize(width, height, false);
+    this.needsRender = true;
     if (this.camera) {
       this.camera.aspect = width / height;
       this.camera.updateProjectionMatrix();
@@ -521,12 +547,23 @@ export class Board3D {
 
   _renderFrame(ts) {
     if (!this.renderer || !this.scene || !this.camera) return;
-    this.renderer.render(this.scene, this.camera);
+    if (this.needsRender) {
+      this.renderer.render(this.scene, this.camera);
+      this.needsRender = false;
+      this.renderCount += 1;
+    }
     if (this.overlayDirty) this._updateOverlay();
     this.frames += 1;
     if (!this.fpsWindowStart) this.fpsWindowStart = ts;
     const elapsed = ts - this.fpsWindowStart;
     if (elapsed >= 500) {
+      if (!this.fpsWarmedUp) {
+        // Skip the first window: shader compilation and GLB upload skew it.
+        this.fpsWarmedUp = true;
+        this.frames = 0;
+        this.fpsWindowStart = ts;
+        return;
+      }
       this.stats.fps = Math.round((this.frames * 1000) / elapsed);
       this.stats.drawCalls = this.renderer.info.render.calls;
       this.stats.triangles = this.renderer.info.render.triangles;
