@@ -1,6 +1,7 @@
 # chess-trainer (Tempo) â€” data
 
-Status: **final for Wave 2 data build (T2.3, 2026-12-30 UTC)**. Machine-readable
+Status: **final for the Wave 3 tree (T2.3 build, re-verified at T3.4 final QA,
+2026-12-30 UTC, head `0df3a23`)**. Machine-readable
 provenance, hashes and row counts live in [`data/manifest.json`](../data/manifest.json)
 (`schema: tempo.data.v1`, current sha256
 `15a2ef48a5f9a36e1b92c65c926fc43516cf0281e8eaaac6ac20061339f15ae9`); this note records
@@ -155,11 +156,13 @@ terms wording; anything not listed above follows the researcher evidence brief Â
 
 - Every client move/FEN is re-validated server-side through `server/chess`; puzzles
   and openings must be re-validated the same way when the server reads them.
-- `/healthz` reports `data:{openings,puzzles}`; Wave 1 only knows the openings toggle
-  (`data.openings:true` once `data/openings/` exists). T2.1 reads
-  `data/manifest.json` (`datasets.puzzles.file.path`, `columns`, `count`) and
-  `data/openings/index.json` to serve `/api/openings/lookup` and `/api/puzzles/*` and
-  to report `data.puzzles:true`.
+- `/healthz` reports `data:{openings,puzzles}` (both `true` on the final tree). T2.1
+  reads `data/manifest.json` (`datasets.puzzles.file.path`, `columns`, `count`) and
+  `data/openings/index.json` to serve `/api/openings/lookup` and `/api/puzzles/*`. The
+  `index.json` loader (`entries` list + integer `rows` header) was fixed in T3.1
+  (`343bcc4`) and covered by regression tests in #11; the deployed `b1015b0` release
+  predates that fix and remains subject to the ops redeploy noted in
+  `notes/OVERVIEW.md`.
 - Imports of user PGNs remain deduped by canonical-PGN sha256 and stored in SQLite
   with `pgn_z`; the committed CC0 data is read-only seed data, not user state.
 - Backup/restore impact: `data/` is reproducible from upstream and is not in the
