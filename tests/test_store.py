@@ -1,4 +1,4 @@
-"""SQLite store tests: WAL schema v1/v2 migrations, games/import, settings, caches."""
+"""SQLite store tests: WAL schema v1/v2/v3 migrations, games/import, settings, caches."""
 
 from __future__ import annotations
 
@@ -41,6 +41,7 @@ EXPECTED_TABLES = {
     "progress_events",
     "import_jobs",
     "position_notes",
+    "maintenance_runs",
 }
 
 
@@ -61,16 +62,16 @@ class StoreSchemaTests(unittest.TestCase):
         self.addCleanup(self.tmp.cleanup)
         self.data_dir = Path(self.tmp.name) / "data"
 
-    def test_open_store_creates_wal_schema_v2(self) -> None:
+    def test_open_store_creates_wal_schema_v3(self) -> None:
         store = open_store(self.data_dir)
         self.addCleanup(store.close)
         self.assertTrue((self.data_dir / "chess.db").is_file())
         health = store.health()
         self.assertTrue(health["ok"])
-        self.assertEqual(health["schema_version"], 2)
+        self.assertEqual(health["schema_version"], 3)
         self.assertEqual(health["journal_mode"].lower(), "wal")
         self.assertTrue(health["foreign_keys"])
-        self.assertEqual(store.schema_version(), 2)
+        self.assertEqual(store.schema_version(), 3)
 
         conn = store.connection
         tables = {
@@ -84,21 +85,26 @@ class StoreSchemaTests(unittest.TestCase):
         self.assertEqual(conn.execute("PRAGMA foreign_keys").fetchone()[0], 1)
         self.assertEqual(conn.execute("PRAGMA journal_mode").fetchone()[0].lower(), "wal")
         meta = dict(conn.execute("SELECT key, value FROM meta").fetchall())
-        self.assertEqual(meta["schema_version"], "2")
+        self.assertEqual(meta["schema_version"], "3")
         profile = store.get_profile()
         self.assertEqual(profile["id"], 1)
         self.assertEqual(profile["settings"], {})
+        history = store.migration_history()
+        self.assertEqual(len(history), 1)
+        self.assertEqual(history[0]["detail"]["from_version"], 0)
+        self.assertEqual(history[0]["detail"]["to_version"], 3)
+        self.assertEqual(history[0]["detail"]["applied_versions"], [1, 2, 3])
 
     def test_migrations_are_idempotent(self) -> None:
         store = open_store(self.data_dir)
         self.addCleanup(store.close)
-        self.assertEqual(run_migrations(store.connection), 2)
-        self.assertEqual(run_migrations(store.connection), 2)
-        self.assertEqual(current_version(store.connection), 2)
+        self.assertEqual(run_migrations(store.connection), 3)
+        self.assertEqual(run_migrations(store.connection), 3)
+        self.assertEqual(current_version(store.connection), 3)
         self.assertEqual(pending_migrations(store.connection), [])
-        self.assertEqual(latest_version(), 2)
+        self.assertEqual(latest_version(), 3)
 
-    def test_forward_migration_v1_to_v2_preserves_data_and_makes_backup(self) -> None:
+    def test_forward_migration_v1_to_v3_preserves_data_and_makes_backup(self) -> None:
         db_path = self.data_dir / "chess.db"
         v1_store = Store(db_path, migrations=MIGRATIONS[:1])
         games, errors = parse_pgn(make_pgn("V1", "1. e4 e5 1-0"))
@@ -110,13 +116,13 @@ class StoreSchemaTests(unittest.TestCase):
 
         upgraded = Store(db_path)
         self.addCleanup(upgraded.close)
-        self.assertEqual(upgraded.schema_version(), 2)
+        self.assertEqual(upgraded.schema_version(), 3)
         self.assertEqual(upgraded.get_setting("theme"), "dark")
         game = upgraded.get_game(stored["id"])
         self.assertIsNotNone(game)
         self.assertEqual(game["moves_count"], 2)
 
-        # Every new v2 table is usable after the migration.
+        # Every new v2/v3 table is usable after the migration.
         upgraded.upsert_annotation(stored["id"], 1, comment="good move", nags=[1], variations=[])
         self.assertEqual(upgraded.get_annotation(stored["id"], 1)["comment"], "good move")
         upgraded.record_puzzle_attempt("p1", solved=True, rating_before=1200, rating_after=1216)
@@ -127,6 +133,8 @@ class StoreSchemaTests(unittest.TestCase):
         self.assertEqual(len(rep["cards"]), 1)
         upgraded.add_progress_event("study", {"ok": True})
         self.assertEqual(upgraded.list_progress_events()[0]["kind"], "study")
+        upgraded.record_maintenance("export", {"format": "pdf"})
+        self.assertEqual(upgraded.maintenance_history(kind="export")[0]["detail"]["format"], "pdf")
 
         backups = list((self.data_dir / "backups").glob("pre-migration-v1-*.db"))
         self.assertEqual(len(backups), 1)
@@ -140,8 +148,80 @@ class StoreSchemaTests(unittest.TestCase):
             )
             self.assertEqual(backup_conn.execute("PRAGMA integrity_check").fetchone()[0], "ok")
             self.assertEqual(backup_conn.execute("SELECT COUNT(*) FROM games").fetchone()[0], 1)
+            backup_tables = {
+                row[0] for row in backup_conn.execute(
+                    "SELECT name FROM sqlite_master WHERE type='table'"
+                ).fetchall()
+            }
+            self.assertNotIn("game_annotations", backup_tables)
+            self.assertNotIn("maintenance_runs", backup_tables)
+        finally:
+            backup_conn.close()
+
+        sidecar = backups[0].with_name(backups[0].name + ".sha256")
+        self.assertTrue(sidecar.is_file())
+        digest = sidecar.read_text(encoding="utf-8").split()[0]
+        self.assertEqual(digest, upgraded.last_migration_backup_sha256)
+        self.assertEqual(len(digest), 64)
+
+        history = upgraded.migration_history()
+        self.assertEqual(len(history), 1)
+        detail = history[0]["detail"]
+        self.assertEqual(detail["from_version"], 1)
+        self.assertEqual(detail["to_version"], 3)
+        self.assertEqual(detail["applied_versions"], [2, 3])
+        self.assertEqual(detail["backup"], backups[0].name)
+        self.assertEqual(detail["backup_sha256"], digest)
+
+        # Opening a v3 database with older code is refused (forward-only).
+        with self.assertRaises(SchemaError):
+            Store(db_path, migrations=MIGRATIONS[:1])
+        with self.assertRaises(SchemaError):
+            Store(db_path, migrations=MIGRATIONS[:2])
+
+    def test_forward_migration_v2_to_v3_preserves_data_and_makes_backup(self) -> None:
+        db_path = self.data_dir / "chess.db"
+        v2_store = Store(db_path, migrations=MIGRATIONS[:2])
+        games, errors = parse_pgn(make_pgn("V2", "1. d4 d5 1-0"))
+        self.assertEqual(errors, [])
+        stored = v2_store.import_game(games[0])
+        v2_store.upsert_annotation(stored["id"], 1, comment="v2 note", nags=[2], variations=[])
+        v2_store.record_puzzle_attempt("p2", solved=True, rating_before=1200, rating_after=1220)
+        rep = v2_store.create_repertoire(
+            color="black",
+            name="V2 rep",
+            moves_uci=["d7d5"],
+            cards=[{"ply_index": 1, "fen": stored["final_fen"], "expected_uci": "d7d5", "expected_san": "d5"}],
+        )
+        self.assertEqual(len(rep["cards"]), 1)
+        v2_store.add_progress_event("study", {"v2": True})
+        self.assertEqual(v2_store.schema_version(), 2)
+        self.assertFalse(v2_store.migration_history())
+        v2_store.close()
+
+        upgraded = Store(db_path)
+        self.addCleanup(upgraded.close)
+        self.assertEqual(upgraded.schema_version(), 3)
+        self.assertEqual(upgraded.get_annotation(stored["id"], 1)["comment"], "v2 note")
+        self.assertEqual(upgraded.get_puzzle_stats("p2")["solved"], 1)
+        self.assertEqual(upgraded.list_progress_events()[0]["kind"], "study")
+        self.assertEqual(upgraded.get_repertoire(rep["id"])["name"], "V2 rep")
+        # New v3 index table works after migration.
+        upgraded.record_maintenance("migration", {"checked": True})
+        self.assertTrue(upgraded.maintenance_history())
+
+        backups = list((self.data_dir / "backups").glob("pre-migration-v2-*.db"))
+        self.assertEqual(len(backups), 1)
+        backup_conn = sqlite3.connect(str(backups[0]))
+        try:
+            self.assertEqual(
+                backup_conn.execute("SELECT value FROM meta WHERE key = 'schema_version'").fetchone()[0],
+                "2",
+            )
+            self.assertEqual(backup_conn.execute("PRAGMA integrity_check").fetchone()[0], "ok")
+            self.assertEqual(backup_conn.execute("SELECT COUNT(*) FROM game_annotations").fetchone()[0], 1)
             self.assertNotIn(
-                "game_annotations",
+                "maintenance_runs",
                 {
                     row[0] for row in backup_conn.execute(
                         "SELECT name FROM sqlite_master WHERE type='table'"
@@ -150,12 +230,17 @@ class StoreSchemaTests(unittest.TestCase):
             )
         finally:
             backup_conn.close()
+        history = upgraded.migration_history()
+        detail = next(item["detail"] for item in history if item["detail"].get("to_version") == 3)
+        self.assertEqual(detail["from_version"], 2)
+        self.assertEqual(detail["applied_versions"], [3])
+        self.assertEqual(detail["backup"], backups[0].name)
 
-        # Opening a v2 database with v1-only code is refused (forward-only).
+        # Opening a v3 database with v2-only code is refused (forward-only).
         with self.assertRaises(SchemaError):
-            Store(db_path, migrations=MIGRATIONS[:1])
+            Store(db_path, migrations=MIGRATIONS[:2])
 
-    def test_backup_runner_snapshots_v2_database(self) -> None:
+    def test_backup_runner_snapshots_v3_database(self) -> None:
         data_dir = self.data_dir / "data"
         backup_dir = self.data_dir / "backups"
         second_dir = self.data_dir / "second"
@@ -188,7 +273,7 @@ class StoreSchemaTests(unittest.TestCase):
             self.assertEqual(conn.execute("PRAGMA integrity_check").fetchone()[0], "ok")
             self.assertEqual(
                 conn.execute("SELECT value FROM meta WHERE key = 'schema_version'").fetchone()[0],
-                "2",
+                "3",
             )
             self.assertEqual(conn.execute("SELECT COUNT(*) FROM games").fetchone()[0], 1)
             self.assertEqual(conn.execute("SELECT COUNT(*) FROM progress_events").fetchone()[0], 1)

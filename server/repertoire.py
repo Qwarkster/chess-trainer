@@ -146,6 +146,7 @@ def create_repertoire(
     eco: str | None = None,
     notes: str | None = None,
     initial_fen: str | None = None,
+    now=None,
 ) -> dict:
     line = validate_line(moves, initial_fen=initial_fen)
     return store.create_repertoire(
@@ -155,6 +156,7 @@ def create_repertoire(
         cards=line["cards"],
         eco=eco,
         notes=notes,
+        now=iso_utc(_to_datetime(now)) if now is not None else None,
     )
 
 

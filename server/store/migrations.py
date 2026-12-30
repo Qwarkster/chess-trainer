@@ -1,4 +1,4 @@
-"""Forward-only SQLite schema migrations (schema v1, v2)."""
+"""Forward-only SQLite schema migrations (schema v1, v2, v3)."""
 
 from __future__ import annotations
 
@@ -193,6 +193,21 @@ CREATE INDEX idx_progress_events_occurred ON progress_events (occurred_at DESC);
 CREATE INDEX idx_import_jobs_created ON import_jobs (created_at DESC);
 """
 
+MIGRATION_3_SQL = """
+CREATE TABLE maintenance_runs (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  kind TEXT NOT NULL CHECK (kind IN ('migration', 'backup', 'restore', 'export')),
+  detail_json TEXT NOT NULL DEFAULT '{}',
+  occurred_at TEXT NOT NULL
+);
+
+CREATE INDEX idx_maintenance_runs_kind_time ON maintenance_runs (kind, occurred_at DESC);
+CREATE INDEX idx_games_played_at ON games (played_at DESC);
+CREATE INDEX idx_games_analyzed ON games (analyzed);
+CREATE INDEX idx_api_cache_expires ON api_cache (expires_at);
+CREATE INDEX idx_progress_events_kind_occurred ON progress_events (kind, occurred_at DESC);
+"""
+
 # Ordered, forward-only list of (version, description, sql).
 MIGRATIONS: list[tuple[int, str, str]] = [
     (1, "initial schema v1: profile, settings, games, moves, caches", MIGRATION_1_SQL),
@@ -200,6 +215,11 @@ MIGRATIONS: list[tuple[int, str, str]] = [
         2,
         "wave 2: annotations/variations, puzzles, repertoire SRS, progress events, jobs, notes",
         MIGRATION_2_SQL,
+    ),
+    (
+        3,
+        "wave 3 hardening: maintenance audit trail, export/progress/game indexes",
+        MIGRATION_3_SQL,
     ),
 ]
 

@@ -127,7 +127,7 @@ if [ "$DRY_RUN" -eq 1 ]; then
 would restore: $SNAPSHOT -> <scratch>/data/chess.db (mode 0600)
 would verify: PRAGMA integrity_check on <scratch>/data/chess.db
 would start: cd $APP_DIR && CHESS_DATA_DIR=<scratch>/data python3 -m server.app --host 127.0.0.1 --port $PORT
-would smoke: GET http://127.0.0.1:$PORT/healthz; optional /api/games and /api/openings/lookup when implemented
+would smoke: GET http://127.0.0.1:$PORT/healthz (db ready, schema at latest, pre-migration backup when upgrading); /api/games and /api/openings/lookup
 would clean up: scratch dir and server process
 EOF
   exit 0
@@ -141,7 +141,7 @@ chmod 0600 "$scratch/data/chess.db"
 restored_size=$(stat -c '%s' "$scratch/data/chess.db" 2>/dev/null || stat -f '%z' "$scratch/data/chess.db")
 printf 'restore-drill: snapshot=%s size=%s scratch_db=%s\n' "$SNAPSHOT" "$restored_size" "$scratch/data/chess.db"
 
-python3 - "$scratch/data/chess.db" <<'PY'
+snapshot_schema=$(python3 - "$scratch/data/chess.db" <<'PY'
 import sqlite3
 import sys
 
@@ -150,13 +150,21 @@ conn = sqlite3.connect(f"file:{path}?mode=ro", uri=True, timeout=30)
 try:
     rows = conn.execute("PRAGMA integrity_check").fetchall()
     tables = conn.execute("SELECT count(*) FROM sqlite_master WHERE type='table'").fetchone()[0]
+    row = conn.execute("SELECT value FROM meta WHERE key = 'schema_version'").fetchone()
 finally:
     conn.close()
 if rows != [("ok",)]:
     print(f"restore-drill: integrity_check failed: {rows}", file=sys.stderr)
     raise SystemExit(1)
-print(f"restore-drill: integrity_check=ok tables={tables}")
+if row is None:
+    print("restore-drill: snapshot has no meta.schema_version", file=sys.stderr)
+    raise SystemExit(1)
+print(str(row[0]))
+sys.stderr.write(f"restore-drill: integrity_check=ok tables={tables}\n")
 PY
+)
+expected_schema=$(cd "$APP_DIR" && python3 -c 'from server.store import latest_version; print(latest_version())')
+printf 'restore-drill: snapshot_schema=%s expected_schema=%s\n' "$snapshot_schema" "$expected_schema"
 
 log="$scratch/server.log"
 (
@@ -185,11 +193,12 @@ if [ -z "$health" ]; then
   exit 1
 fi
 
-python3 - "$health" <<'PY'
+python3 - "$health" "$expected_schema" <<'PY'
 import json
 import sys
 
 payload = json.loads(sys.argv[1])
+expected_schema = int(sys.argv[2])
 if payload.get("status") != "ok":
     print(f"restore-drill: /healthz status != ok: {payload}", file=sys.stderr)
     raise SystemExit(1)
@@ -197,12 +206,43 @@ db = payload.get("db")
 if db in ("missing", "error", False, None):
     print(f"restore-drill: /healthz db not ready: {payload}", file=sys.stderr)
     raise SystemExit(1)
+detail = payload.get("db_detail") if isinstance(payload.get("db_detail"), dict) else {}
+schema = detail.get("schema_version")
+if schema != expected_schema:
+    print(f"restore-drill: /healthz schema_version={schema!r} (expected {expected_schema})", file=sys.stderr)
+    raise SystemExit(1)
 engine = payload.get("engine")
 if isinstance(engine, dict) and "ok" in engine and engine["ok"] is not True:
     print(f"restore-drill: /healthz engine not ok: {payload}", file=sys.stderr)
     raise SystemExit(1)
-print(f"restore-drill: healthz=ok version={payload.get('version')} db={db} engine={'ok' if isinstance(engine, dict) and engine.get('ok') else 'n/a'}")
+print(f"restore-drill: healthz=ok version={payload.get('version')} db={db} schema={schema} engine={'ok' if isinstance(engine, dict) and engine.get('ok') else 'n/a'}")
 PY
+
+if [ "$snapshot_schema" -lt "$expected_schema" ]; then
+  shopt -s nullglob
+  pre_backups=("$scratch/data/backups"/pre-migration-v"${snapshot_schema}"-*.db)
+  shopt -u nullglob
+  if [ "${#pre_backups[@]}" -eq 0 ]; then
+    echo "restore-drill: expected a pre-migration backup in scratch/data/backups for v${snapshot_schema}" >&2
+    exit 1
+  fi
+  python3 - "${pre_backups[0]}" "$snapshot_schema" <<'PY'
+import sqlite3
+import sys
+
+path, expected = sys.argv[1], sys.argv[2]
+conn = sqlite3.connect(f"file:{path}?mode=ro", uri=True, timeout=30)
+try:
+    rows = conn.execute("PRAGMA integrity_check").fetchall()
+    schema = conn.execute("SELECT value FROM meta WHERE key = 'schema_version'").fetchone()[0]
+finally:
+    conn.close()
+if rows != [("ok",)] or str(schema) != expected:
+    print(f"restore-drill: pre-migration backup invalid: rows={rows} schema={schema}", file=sys.stderr)
+    raise SystemExit(1)
+print(f"restore-drill: migration_backup=ok path={path} schema={schema}")
+PY
+fi
 
 python3 - "http://127.0.0.1:$PORT" <<'PY'
 import sys
@@ -235,4 +275,4 @@ PY
 
 end_ns=$(date +%s%N)
 elapsed_ms=$(( (end_ns - start_ns) / 1000000 ))
-printf 'PASS restore-drill: snapshot=%s integrity_check=ok healthz=ok elapsed_ms=%s port=%s\n' "$SNAPSHOT" "$elapsed_ms" "$PORT"
+printf 'PASS restore-drill: snapshot=%s snapshot_schema=%s migrated_to=%s integrity_check=ok healthz=ok elapsed_ms=%s port=%s\n' "$SNAPSHOT" "$snapshot_schema" "$expected_schema" "$elapsed_ms" "$PORT"

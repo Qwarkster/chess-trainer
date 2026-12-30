@@ -12,12 +12,15 @@ Responsibilities:
 
 from __future__ import annotations
 
+import atexit
 import os
 import queue
 import re
+import signal
 import subprocess
 import threading
 import time
+import weakref
 from collections import deque
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -51,6 +54,39 @@ OPTION_RULES: dict[str, tuple[str, int | None, int | None]] = {
 }
 
 _UCI_MOVE_RE = re.compile(r"^[a-h][1-8][a-h][1-8][qrbn]?$")
+
+# Track live engines so interpreter shutdown reaps any child still attached.
+_LIVE_ENGINES: "weakref.WeakSet[UCIEngine]" = weakref.WeakSet()
+
+
+def _atexit_quit() -> None:
+    for engine in list(_LIVE_ENGINES):
+        try:
+            engine.quit()
+        except Exception:  # noqa: BLE001 - best effort shutdown
+            pass
+
+
+atexit.register(_atexit_quit)
+
+
+def _signal_process(proc: subprocess.Popen, sig: int) -> None:
+    """Signal the engine process group (engine is a session leader on POSIX)."""
+    if os.name == "posix":
+        try:
+            pgid = os.getpgid(proc.pid)
+            if pgid == proc.pid:
+                os.killpg(pgid, sig)
+                return
+        except (ProcessLookupError, PermissionError, OSError):
+            pass
+    try:
+        if sig == signal.SIGKILL:
+            proc.kill()
+        else:
+            proc.terminate()
+    except OSError:
+        pass
 
 
 class EngineError(RuntimeError):
@@ -363,10 +399,12 @@ class UCIEngine:
                 env=env,
                 cwd="/" if os.path.isdir("/") else None,
                 shell=False,
+                start_new_session=(os.name == "posix"),
             )
         except OSError as exc:
             raise EngineUnavailableError(f"cannot spawn engine {self.binary}: {exc}") from exc
         self._proc = proc
+        _LIVE_ENGINES.add(self)
         self._lines = queue.Queue()
         self._stderr = deque(maxlen=40)
         self._reader_thread = threading.Thread(
@@ -541,17 +579,11 @@ class UCIEngine:
     def _kill_and_wait(self, proc: subprocess.Popen, term_grace: float | None = None) -> None:
         wait_term = self.kill_grace if term_grace is None else term_grace
         if proc.poll() is None:
-            try:
-                proc.terminate()  # SIGTERM
-            except OSError:
-                pass
+            _signal_process(proc, signal.SIGTERM)
             try:
                 proc.wait(timeout=wait_term)
             except subprocess.TimeoutExpired:
-                try:
-                    proc.kill()  # SIGKILL
-                except OSError:
-                    pass
+                _signal_process(proc, signal.SIGKILL)
                 try:
                     proc.wait(timeout=wait_term)
                 except subprocess.TimeoutExpired:
@@ -702,17 +734,11 @@ class UCIEngine:
         # Engine ignored stop: SIGTERM then SIGKILL.
         proc = self._proc
         if proc is not None and proc.poll() is None:
-            try:
-                proc.terminate()
-            except OSError:
-                pass
+            _signal_process(proc, signal.SIGTERM)
             try:
                 proc.wait(timeout=self.stop_grace)
             except subprocess.TimeoutExpired:
-                try:
-                    proc.kill()
-                except OSError:
-                    pass
+                _signal_process(proc, signal.SIGKILL)
                 try:
                     proc.wait(timeout=self.kill_grace)
                 except subprocess.TimeoutExpired:
@@ -739,6 +765,7 @@ class UCIEngine:
         with self._start_lock:
             proc = self._proc
             if proc is None:
+                _LIVE_ENGINES.discard(self)
                 return
             if proc.poll() is None:
                 try:
@@ -751,6 +778,7 @@ class UCIEngine:
                     self._kill_and_wait(proc, term_grace=1.0)
             self._cleanup_dead()
             self._lines = queue.Queue()
+            _LIVE_ENGINES.discard(self)
 
     def __enter__(self) -> "UCIEngine":
         return self
@@ -759,11 +787,14 @@ class UCIEngine:
         self.quit()
 
     def health(self) -> dict:
+        proc = self._proc
         return {
             "binary": str(self.binary),
             "available": self.binary.is_file() and os.access(self.binary, os.X_OK),
             "name": self.name,
             "alive": self.alive,
+            "pid": proc.pid if proc is not None and self.alive else None,
+            "process_group": os.name == "posix",
             "restarts": self.restarts,
             "error": self._last_error,
         }
