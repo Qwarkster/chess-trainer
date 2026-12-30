@@ -48,4 +48,6 @@ None committed. `.env.example` lists variables; real values live in the org's
 
 ## Next
 
-`pm` dispatches Wave 1 implementation after the registry PR merges (plan §8/§9).
+Wave 1 is merged (`3dc54fc` Wave 1A, `2a6286e` Wave 1B); Wave 2 (full trainer, data,
+remaining 3D) follows `docs/PLAN.md` §6.2. Current stack, commands and limits are in
+`notes/OVERVIEW.md`.
