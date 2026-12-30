@@ -224,6 +224,11 @@ step in `docs/DEPLOY.md:158` and `docs/RUNBOOK.md:29`):
   openings fix) and #11 merged. The live service is behind main `0df3a23`; `ops` should
   flip `current` to the new release after pm merges, restart, and re-run
   `tools/lan-smoke.sh --deep` (default schema 3), backup and the restore drill.
+- **Resolved (2026-12-30, `ops`):** `current` now points at release
+  `018676004ca4f6915a9daee40c0866ec771900d4` (schema v3); `/healthz` reports
+  `schema_version=3`, `lan-smoke.sh --deep` all PASS, live opening lookup HTTP 200 in
+  0.172 s, backup `chess-2026-12-30.db` schema v3 sha256 `21a2c31f...cc998`, and both
+  restore drills PASS on port 8793. See `docs/DEPLOY.md` deployed host record.
 
 ## Findings, limits and follow-ups
 

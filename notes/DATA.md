@@ -160,9 +160,9 @@ terms wording; anything not listed above follows the researcher evidence brief Â
   reads `data/manifest.json` (`datasets.puzzles.file.path`, `columns`, `count`) and
   `data/openings/index.json` to serve `/api/openings/lookup` and `/api/puzzles/*`. The
   `index.json` loader (`entries` list + integer `rows` header) was fixed in T3.1
-  (`343bcc4`) and covered by regression tests in #11; the deployed `b1015b0` release
-  predates that fix and remains subject to the ops redeploy noted in
-  `notes/OVERVIEW.md`.
+  (`343bcc4`) and covered by regression tests in #11; the 2026-12-30 T3.4 redeploy
+  moved the live host to `0186760` (schema v3) and verified `/api/openings/lookup`
+  returns HTTP 200 in 172 ms (`notes/OVERVIEW.md`, `docs/DEPLOY.md`).
 - Imports of user PGNs remain deduped by canonical-PGN sha256 and stored in SQLite
   with `pgn_z`; the committed CC0 data is read-only seed data, not user state.
 - Backup/restore impact: `data/` is reproducible from upstream and is not in the
