@@ -1,0 +1,43 @@
+"""Move classification and accuracy package (pure stdlib, no I/O)."""
+
+from .classify import (
+    ACCURACY_A,
+    ACCURACY_B,
+    ACCURACY_C,
+    CLASS_INFO,
+    CP_LOSS_THRESHOLDS,
+    SEVERITY,
+    WIN_PROB_LOSS_THRESHOLDS,
+    AnalysisError,
+    accuracy_for_move,
+    classification_payload,
+    classify_move,
+    classify_move_list,
+    move_accuracy,
+    normalize_mover,
+    normalize_score,
+    score_for_mover,
+    score_value_for_mover,
+    win_probability,
+)
+
+__all__ = [
+    "ACCURACY_A",
+    "ACCURACY_B",
+    "ACCURACY_C",
+    "CLASS_INFO",
+    "CP_LOSS_THRESHOLDS",
+    "SEVERITY",
+    "WIN_PROB_LOSS_THRESHOLDS",
+    "AnalysisError",
+    "accuracy_for_move",
+    "classification_payload",
+    "classify_move",
+    "classify_move_list",
+    "move_accuracy",
+    "normalize_mover",
+    "normalize_score",
+    "score_for_mover",
+    "score_value_for_mover",
+    "win_probability",
+]

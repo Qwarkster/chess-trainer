@@ -15,9 +15,18 @@ from pathlib import Path
 from urllib.parse import unquote
 
 from server import __version__
-from server.chess import Board, PgnParseError, parse_pgn
-from server.chess.pgn import MAX_PGN_BYTES
+from server.analysis import AnalysisError
+from server.annotations import AnnotationError as _AnnotationError
+from server.chess import Board, PgnParseError, parse_game, parse_pgn
+from server.chess.pgn import MAX_GAMES, MAX_PGN_BYTES
+from server.chess.pgn_tree import parse_annotations as parse_pgn_annotations
+from server.chess import split_pgn_games
 from server.chess.types import IllegalMove, InvalidFen
+from server.openings import OpeningError, OpeningIndex
+from server.progress import ProgressError
+from server.proxy import ProxyError, ProxyService
+from server.puzzles import PuzzleError, PuzzleNotFound, PuzzleRepository, discover_puzzle_files
+from server.repertoire import RepertoireError
 from server.engine import (
     EngineBusyError,
     EngineCrashError,
@@ -52,6 +61,7 @@ from server.store import (
     open_store,
     utc_now,
 )
+from server.wave2_routes import register_wave2_routes
 
 ROOT = Path(__file__).resolve().parent.parent
 WEB_ROOT = ROOT / "web"
@@ -175,9 +185,13 @@ def health_payload(
     has_openings = False
     if openings_dir.is_dir():
         try:
-            has_openings = any(p.is_file() for p in openings_dir.iterdir())
+            has_openings = any(
+                p.is_file() and p.name.lower().endswith((".tsv", ".tsv.gz", ".json"))
+                for p in openings_dir.iterdir()
+            )
         except OSError:
             has_openings = False
+    has_puzzles = bool(discover_puzzle_files(DATA_ROOT))
     return {
         "status": "ok",
         "version": __version__,
@@ -186,7 +200,7 @@ def health_payload(
         "db_detail": db_detail,
         "engine": _engine_health(engine),
         "disk_free_mb": disk_free_mb,
-        "data": {"openings": has_openings, "puzzles": False},
+        "data": {"openings": has_openings, "puzzles": has_puzzles},
     }
 
 
@@ -200,12 +214,18 @@ class ServerState:
         web_root: Path,
         allowed_hosts: set[str],
         data_root: Path,
+        openings: OpeningIndex | None = None,
+        puzzles: PuzzleRepository | None = None,
+        proxy: ProxyService | None = None,
     ) -> None:
         self.store = store
         self.engine = engine
         self.web_root = web_root
         self.allowed_hosts = frozenset(allowed_hosts)
         self.data_root = data_root
+        self.openings = openings if openings is not None else OpeningIndex()
+        self.puzzles = puzzles if puzzles is not None else PuzzleRepository(DATA_ROOT)
+        self.proxy = proxy if proxy is not None else ProxyService(store)
         self._close_lock = threading.Lock()
         self._closed = False
 
@@ -223,7 +243,12 @@ class ServerState:
 # ----------------------------------------------------------------- API routes
 def _route_healthz(req: Request) -> Response:
     state: ServerState = req.state  # type: ignore[assignment]
-    return Response.json(health_payload(state.store, state.engine, state.data_root))
+    payload = health_payload(state.store, state.engine, state.data_root)
+    payload["data"] = {
+        "openings": state.openings.has_data(),
+        "puzzles": state.puzzles.has_files(),
+    }
+    return Response.json(payload)
 
 
 def _route_engine_play(req: Request) -> Response:
@@ -295,21 +320,33 @@ def _route_games_import(req: Request) -> Response:
     if source_url is not None and (not isinstance(source_url, str) or len(source_url) > 2048):
         raise ApiError(400, "invalid_request", "source_url must be a string up to 2048 chars")
 
-    try:
-        games, parse_errors = parse_pgn(pgn)
-    except PgnParseError as exc:
-        raise ApiError(400, "invalid_pgn", str(exc)) from exc
-    if not games and not parse_errors:
+    chunks = split_pgn_games(pgn)
+    if not chunks:
         raise ApiError(400, "invalid_pgn", "no games found in PGN")
 
     imported: list[dict] = []
-    errors: list[dict] = [{"index": e.index, "message": e.message} for e in parse_errors]
-    for index, game in enumerate(games):
+    errors: list[dict] = []
+    for index, chunk in enumerate(chunks):
+        if index >= MAX_GAMES:
+            errors.append({"index": index, "message": f"too many games (limit {MAX_GAMES})"})
+            break
+        try:
+            game = parse_game(chunk, index)
+        except PgnParseError as exc:
+            errors.append({"index": index, "message": str(exc)})
+            continue
         try:
             stored = state.store.import_game(game, source=source, source_url=source_url)
         except StoreError as exc:
             errors.append({"index": index, "message": str(exc)})
             continue
+        parsed_annotations: list[dict] = []
+        try:
+            parsed_annotations = parse_pgn_annotations(chunk, game)
+            if parsed_annotations:
+                state.store.replace_game_annotations(stored["id"], parsed_annotations)
+        except (PgnParseError, StoreError) as exc:
+            errors.append({"index": index, "message": f"variations: {exc}"})
         entry = {
             "game_id": stored["id"],
             "headers": game.headers,
@@ -325,9 +362,10 @@ def _route_games_import(req: Request) -> Response:
                 "eco": stored.get("opening_eco"),
                 "name": stored.get("opening_name"),
             }
+        if parsed_annotations:
+            entry["annotations_count"] = len(parsed_annotations)
         imported.append(entry)
     return Response.json({"imported": imported, "errors": errors})
-
 
 def _query_int(req: Request, name: str, default: int, low: int, high: int) -> int:
     raw = req.query_one(name)
@@ -361,10 +399,12 @@ def _route_game_detail(req: Request) -> Response:
     game = state.store.get_game(game_id)
     if game is None:
         raise ApiError(404, "game_not_found", f"game not found: {game_id}")
+    game["annotations"] = state.store.get_annotations(game_id)
     return Response.json(game)
 
 
 def _route_openings_lookup(req: Request) -> Response:
+    state: ServerState = req.state  # type: ignore[assignment]
     fen = req.query_one("fen")
     play = req.query_one("play")
     if fen:
@@ -372,13 +412,18 @@ def _route_openings_lookup(req: Request) -> Response:
             Board.from_fen(fen)
         except InvalidFen as exc:
             raise ApiError(400, "invalid_fen", str(exc)) from exc
-    elif not play:
-        raise ApiError(400, "invalid_request", "fen or play query parameter is required")
-    # Wave 1 stub: CC0 opening index lands in Wave 2.
-    return Response.json(
-        {"eco": None, "name": None, "matched": False, "source": "chess-openings-cc0"}
-    )
-
+        try:
+            payload = state.openings.lookup_fen(fen)
+        except OpeningError as exc:
+            raise ApiError(400, "invalid_fen", str(exc)) from exc
+        return Response.json(payload)
+    if play:
+        try:
+            payload = state.openings.lookup_play(play)
+        except OpeningError as exc:
+            raise ApiError(400, "illegal_move", str(exc)) from exc
+        return Response.json(payload)
+    raise ApiError(400, "invalid_request", "fen or play query parameter is required")
 
 def build_router() -> Router:
     router = Router()
@@ -395,6 +440,7 @@ def build_router() -> Router:
     router.add("GET", r"^/api/games$", _route_games_list)
     router.add("GET", r"^/api/games/(?P<game_id>[A-Za-z0-9_-]+)$", _route_game_detail)
     router.add("GET", r"^/api/openings/lookup$", _route_openings_lookup)
+    register_wave2_routes(router)
     return router
 
 
@@ -426,6 +472,18 @@ def _error_for(exc: BaseException) -> ApiError:
         return ApiError(502, "engine_error", str(exc))
     if isinstance(exc, PgnParseError):
         return ApiError(400, "invalid_pgn", str(exc))
+    if isinstance(exc, AnalysisError):
+        return ApiError(400, "invalid_request", str(exc))
+    if isinstance(exc, PuzzleNotFound):
+        return ApiError(404, "puzzle_not_found", str(exc))
+    if isinstance(exc, PuzzleError):
+        return ApiError(400, "puzzle_error", str(exc))
+    if isinstance(exc, _AnnotationError):
+        return ApiError(400, "invalid_annotation", str(exc))
+    if isinstance(exc, (RepertoireError, OpeningError, ProgressError)):
+        return ApiError(400, "invalid_request", str(exc))
+    if isinstance(exc, ProxyError):
+        return ApiError(502, "upstream_error", str(exc))
     if isinstance(exc, StoreError):
         return ApiError(400, "invalid_request", str(exc))
     if isinstance(exc, sqlite3.Error):
@@ -509,7 +567,11 @@ class Handler(BaseHTTPRequestHandler):
             if "\x00" in path or "\r" in path or "\n" in path:
                 raise ApiError(400, "invalid_path", "invalid request path")
             self._check_security(state)
-            limit = UPLOAD_BODY_LIMIT if path == "/api/games/import" else JSON_BODY_LIMIT
+            limit = (
+                UPLOAD_BODY_LIMIT
+                if path in ("/api/games/import", "/api/toolbox/pgn")
+                else JSON_BODY_LIMIT
+            )
             body = self._read_body(limit)
             request = Request(
                 method=method,
@@ -557,6 +619,13 @@ class Handler(BaseHTTPRequestHandler):
                 IllegalMove,
                 EngineError,
                 PgnParseError,
+                AnalysisError,
+                PuzzleError,
+                _AnnotationError,
+                RepertoireError,
+                OpeningError,
+                ProgressError,
+                ProxyError,
                 StoreError,
                 sqlite3.Error,
             )
@@ -628,6 +697,15 @@ def make_server(
     go_timeout: float = 60.0,
     handshake_timeout: float = 10.0,
     stop_grace: float = 2.0,
+    openings_dir: str | os.PathLike[str] | None = None,
+    puzzles_path: str | os.PathLike[str] | None = None,
+    proxy_transport=None,
+    proxy_clock=None,
+    proxy_sleeper=None,
+    proxy_allowed_hosts=None,
+    proxy_timeout: float = 10.0,
+    lichess_token: str | None = None,
+    chesscom_min_spacing: float = 0.12,
 ) -> ChessHTTPServer:
     if data_dir is not None:
         root = Path(data_dir).expanduser()
@@ -662,7 +740,27 @@ def make_server(
         else:
             hosts = {str(h).strip().lower() for h in allowed_hosts if str(h).strip()}
         web = Path(web_root).resolve() if web_root is not None else WEB_ROOT
-        state = ServerState(store, manager, web, hosts, root)
+        openings = OpeningIndex(Path(openings_dir).expanduser()) if openings_dir is not None else OpeningIndex()
+        puzzles = (
+            PuzzleRepository(DATA_ROOT, path=Path(puzzles_path).expanduser())
+            if puzzles_path is not None
+            else PuzzleRepository(DATA_ROOT)
+        )
+        token = lichess_token if lichess_token is not None else os.environ.get("LICHESS_TOKEN")
+        proxy_kwargs = {
+            "transport": proxy_transport,
+            "clock": proxy_clock,
+            "sleeper": proxy_sleeper,
+            "timeout": proxy_timeout,
+            "lichess_token": token,
+            "chesscom_min_spacing": chesscom_min_spacing,
+        }
+        if proxy_allowed_hosts is not None:
+            proxy_kwargs["allowed_hosts"] = proxy_allowed_hosts
+        proxy = ProxyService(store, **proxy_kwargs)
+        state = ServerState(
+            store, manager, web, hosts, root, openings=openings, puzzles=puzzles, proxy=proxy
+        )
     except Exception:
         store.close()
         raise

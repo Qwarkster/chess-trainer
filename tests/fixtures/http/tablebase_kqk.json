@@ -1,0 +1,1 @@
+{"checkmate": false, "stalemate": false, "insufficient_material": false, "dtz": 1, "precise_dtz": 1, "dtm": 5, "dtw": 5, "dtc": null, "category": "win", "moves": [{"uci": "f1f7", "san": "Qf7+", "category": "win", "dtz": 1, "dtm": 5, "zeroing": false, "checkmate": false, "stalemate": false}]}

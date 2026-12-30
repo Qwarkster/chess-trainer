@@ -1,0 +1,7 @@
+eco	name	pgn
+C20	King's Pawn Game	1. e4 e5
+C40	King's Knight Opening	1. e4 e5 2. Nf3
+B00	King's Pawn Game	1. e4
+D00	Queen's Pawn Game	1. d4
+D02	Queen's Pawn Game: Zukertort Variation	1. d4 d5 2. Nf3
+A04	Reti Opening	1. Nf3

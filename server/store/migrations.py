@@ -1,4 +1,4 @@
-"""Forward-only SQLite schema migrations (schema v1)."""
+"""Forward-only SQLite schema migrations (schema v1, v2)."""
 
 from __future__ import annotations
 
@@ -84,9 +84,123 @@ CREATE INDEX idx_game_moves_game_id ON game_moves (game_id);
 CREATE INDEX idx_api_cache_source ON api_cache (source);
 """
 
+MIGRATION_2_SQL = """
+CREATE TABLE game_annotations (
+  game_id TEXT NOT NULL REFERENCES games(id) ON DELETE CASCADE,
+  ply INTEGER NOT NULL CHECK (ply >= 0 AND ply <= 2000),
+  comment TEXT,
+  nags_json TEXT NOT NULL DEFAULT '[]',
+  variations_json TEXT NOT NULL DEFAULT '[]',
+  updated_at TEXT NOT NULL,
+  PRIMARY KEY (game_id, ply)
+);
+
+CREATE TABLE analysis_jobs (
+  id TEXT PRIMARY KEY,
+  game_id TEXT REFERENCES games(id) ON DELETE CASCADE,
+  status TEXT NOT NULL CHECK (status IN ('queued', 'running', 'completed', 'failed', 'cancelled')),
+  params_json TEXT NOT NULL DEFAULT '{}',
+  progress_json TEXT NOT NULL DEFAULT '{}',
+  created_at TEXT NOT NULL,
+  finished_at TEXT
+);
+
+CREATE TABLE puzzle_stats (
+  puzzle_id TEXT PRIMARY KEY,
+  attempts INTEGER NOT NULL DEFAULT 0,
+  solved INTEGER NOT NULL DEFAULT 0,
+  last_seen_at TEXT,
+  next_due_at TEXT,
+  rating_state_json TEXT NOT NULL DEFAULT '{}'
+);
+
+CREATE TABLE puzzle_attempts (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  puzzle_id TEXT NOT NULL,
+  solved INTEGER NOT NULL CHECK (solved IN (0, 1)),
+  hints_used INTEGER NOT NULL DEFAULT 0 CHECK (hints_used >= 0),
+  time_ms INTEGER CHECK (time_ms IS NULL OR time_ms >= 0),
+  played_json TEXT NOT NULL DEFAULT '[]',
+  rating_before REAL,
+  rating_after REAL,
+  created_at TEXT NOT NULL
+);
+
+CREATE TABLE repertoire (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  color TEXT NOT NULL CHECK (color IN ('white', 'black')),
+  eco TEXT,
+  name TEXT NOT NULL,
+  moves_uci TEXT NOT NULL,
+  notes TEXT,
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL
+);
+
+CREATE TABLE repertoire_cards (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  repertoire_id INTEGER NOT NULL REFERENCES repertoire(id) ON DELETE CASCADE,
+  ply_index INTEGER NOT NULL CHECK (ply_index >= 1),
+  fen TEXT NOT NULL,
+  expected_uci TEXT NOT NULL,
+  expected_san TEXT,
+  interval_min INTEGER NOT NULL DEFAULT 0 CHECK (interval_min >= 0),
+  ease REAL NOT NULL DEFAULT 2.5,
+  due_at TEXT NOT NULL,
+  reviews INTEGER NOT NULL DEFAULT 0 CHECK (reviews >= 0),
+  lapses INTEGER NOT NULL DEFAULT 0 CHECK (lapses >= 0),
+  last_grade TEXT CHECK (last_grade IS NULL OR last_grade IN ('again', 'hard', 'good', 'easy')),
+  created_at TEXT NOT NULL,
+  UNIQUE (repertoire_id, ply_index)
+);
+
+CREATE TABLE repertoire_reviews (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  card_id INTEGER NOT NULL REFERENCES repertoire_cards(id) ON DELETE CASCADE,
+  grade TEXT NOT NULL CHECK (grade IN ('again', 'hard', 'good', 'easy')),
+  interval_min INTEGER NOT NULL CHECK (interval_min >= 0),
+  created_at TEXT NOT NULL
+);
+
+CREATE TABLE progress_events (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  kind TEXT NOT NULL,
+  payload_json TEXT NOT NULL DEFAULT '{}',
+  occurred_at TEXT NOT NULL
+);
+
+CREATE TABLE import_jobs (
+  id TEXT PRIMARY KEY,
+  source TEXT NOT NULL,
+  status TEXT NOT NULL CHECK (status IN ('queued', 'running', 'completed', 'failed', 'cancelled')),
+  detail_json TEXT NOT NULL DEFAULT '{}',
+  created_at TEXT NOT NULL,
+  finished_at TEXT
+);
+
+CREATE TABLE position_notes (
+  fen_key TEXT PRIMARY KEY,
+  note TEXT NOT NULL,
+  updated_at TEXT NOT NULL
+);
+
+CREATE INDEX idx_analysis_jobs_game ON analysis_jobs (game_id, created_at DESC);
+CREATE INDEX idx_puzzle_attempts_puzzle ON puzzle_attempts (puzzle_id, created_at DESC);
+CREATE INDEX idx_puzzle_attempts_created ON puzzle_attempts (created_at DESC);
+CREATE INDEX idx_repertoire_cards_due ON repertoire_cards (due_at);
+CREATE INDEX idx_repertoire_reviews_card ON repertoire_reviews (card_id, created_at DESC);
+CREATE INDEX idx_progress_events_occurred ON progress_events (occurred_at DESC);
+CREATE INDEX idx_import_jobs_created ON import_jobs (created_at DESC);
+"""
+
 # Ordered, forward-only list of (version, description, sql).
 MIGRATIONS: list[tuple[int, str, str]] = [
     (1, "initial schema v1: profile, settings, games, moves, caches", MIGRATION_1_SQL),
+    (
+        2,
+        "wave 2: annotations/variations, puzzles, repertoire SRS, progress events, jobs, notes",
+        MIGRATION_2_SQL,
+    ),
 ]
 
 
