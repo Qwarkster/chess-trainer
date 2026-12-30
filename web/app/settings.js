@@ -430,7 +430,7 @@ export async function mountSettings(root, ctx) {
 
   const aboutData = info?.about || {
     name: 'Tempo',
-    version: '0.2.0',
+    version: ctx.health?.version || '0.1.0',
     licence: 'GPL-3.0-or-later',
     engine: { name: 'Stockfish 19', licence: 'GPL-3.0-or-later', note: 'Separate local UCI process.' },
     data_sources: [
@@ -441,16 +441,19 @@ export async function mountSettings(root, ctx) {
   };
   const aboutSection = panel({ title: 'About & licences', iconName: 'info', desc: `${aboutData.name} ${aboutData.version} · ${aboutData.licence}`, className: 'settings-card' },
     h('dl', { class: 'about-list' },
-      h('div', null, h('dt', null, 'Application'), h('dd', null, `Tempo ${aboutData.version} · ${aboutData.licence}`)),
-      h('div', null, h('dt', null, 'Rules'), h('dd', null, 'chess.js 1.4.0 · BSD-2-Clause (vendored locally)')),
-      h('div', null, h('dt', null, '3D view'), h('dd', null, 'three.js 0.188.0 + GLTFLoader · MIT (vendored locally)')),
+      h('div', null, h('dt', null, 'Application'), h('dd', null, `Tempo ${aboutData.version} · ${aboutData.licence} — free software; distributed modifications keep the same licence.`)),
+      h('div', null, h('dt', null, 'Rules'), h('dd', null, 'chess.js 1.4.0 · BSD-2-Clause (vendored locally at /vendor/chess.js/)')),
+      h('div', null, h('dt', null, '3D view'), h('dd', null, 'three.js 0.188.0 + GLTFLoader · MIT (vendored locally at /vendor/three/)')),
       h('div', null, h('dt', null, 'Engine'), h('dd', null, `${aboutData.engine?.name || 'Stockfish 19'} · ${aboutData.engine?.licence || 'GPL-3.0-or-later'} · ${aboutData.engine?.note || 'separate UCI process'}`)),
-      h('div', null, h('dt', null, 'Fonts'), h('dd', null, 'Merriweather, Montserrat, Inter, JetBrains Mono · SIL OFL 1.1')),
+      h('div', null, h('dt', null, 'Fonts'), h('dd', null, 'Merriweather, Montserrat, Inter, JetBrains Mono · SIL OFL 1.1 (licence texts under /fonts/licenses/)')),
+      h('div', null, h('dt', null, 'Artwork & 3D'), h('dd', null, 'Original Tempo Geometric 2D pieces, board themes, icons, brand marks and Tempo Monolith 3D models · GPL-3.0-or-later')),
       ...(aboutData.data_sources || []).map((src) => h('div', null, h('dt', null, 'Data'), h('dd', null, `${src.name} · ${src.licence} · ${src.usage}`))),
       h('div', null, h('dt', null, 'Notice'), h('dd', null, aboutData.not_affiliated || 'Tempo is not affiliated with Chess.com or Lichess.')),
     ),
+    noteRow('Full LICENSE and NOTICE ship with the source tree; every asset hash is in /assets/manifest.json and assets/provenance.json.', 'info'),
     h('div', { class: 'settings-row settings-row--buttons' },
       h('a', { class: 'btn btn--secondary', href: '#/about' }, icon('info', { size: 18 }), 'Open About page'),
+      h('button', { type: 'button', class: 'btn btn--secondary', onclick: () => ctx.showShortcuts?.() }, icon('keyboard', { size: 18 }), 'Keyboard shortcuts'),
     ),
   );
   sectionEls.set('about', aboutSection);

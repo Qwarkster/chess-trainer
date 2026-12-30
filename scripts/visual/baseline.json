@@ -1,10 +1,10 @@
 {
  "schema": "tempo.visual-qa.baseline.v1",
- "generatedAt": "2026-12-30T08:45:11.504Z",
+ "generatedAt": "2026-12-30T15:57:56.375Z",
  "states": {
   "play-start-dark": {
-   "sha256": "3188fc10c0ab19c8080669f09bcad690fa54889690d3aa21aa2922c7fe5334a4",
-   "bytes": 224750,
+   "sha256": "3173b3f4295ea02048fbc03a3024fe3c22105a5ee2f9156eba1aa3bc2b88a130",
+   "bytes": 224535,
    "viewport": "desktop",
    "theme": "dark"
   },
@@ -57,20 +57,20 @@
    "theme": "dark"
   },
   "play-3d": {
-   "sha256": "faa192c0ca9beac2df8234a8519e88b59507db9fbe7fe529498d89b9e5bb6330",
-   "bytes": 301951,
+   "sha256": "98edd04fd8b0d28af7615c1af73dfdca3a0204610136020b162ffbd93f52b8c2",
+   "bytes": 302218,
    "viewport": "desktop",
    "theme": "dark"
   },
   "play-3d-light": {
-   "sha256": "229ce1807bad88bd6f49df24361e8ae5b270533ac537e96acfd48f5bc331364f",
-   "bytes": 296848,
+   "sha256": "ccb9fc05a82fb1e14d1ecd75f88e21eab274d34f23e15110282cfd2a95597306",
+   "bytes": 296949,
    "viewport": "desktop",
    "theme": "light"
   },
   "play-3d-mobile": {
-   "sha256": "96439d14b90cacda4c7553f9da95df14836a3db0e0891c2fb1100ecd0cc2e0a4",
-   "bytes": 123156,
+   "sha256": "8228b4fc2c490d86a99bc15d1f4f6880d184adfa2e457619263034f1a8e0fd49",
+   "bytes": 123339,
    "viewport": "mobile",
    "theme": "dark"
   },
@@ -123,8 +123,8 @@
    "theme": "dark"
   },
   "dashboard-mobile-light": {
-   "sha256": "1153c704b9d528e3e5c0febcd7bbeaf1696231420c0d313c65f2218be54f8a21",
-   "bytes": 90661,
+   "sha256": "f0bad035f4d4b2d60df3a6c75ca11c8227a605382078fe0381be3ba0a2a56dd6",
+   "bytes": 90612,
    "viewport": "mobile",
    "theme": "light"
   },
@@ -159,8 +159,8 @@
    "theme": "light"
   },
   "analysis-running": {
-   "sha256": "a563d61aef15851efbf8515652d6b2a6a53244f172b0b9f77c4b1365d3498f0e",
-   "bytes": 214303,
+   "sha256": "6476bcb8fbd03ff3561babe8d4bba684dcee67440f1e135f3e001d9daf9ac6a5",
+   "bytes": 214289,
    "viewport": "desktop",
    "theme": "dark"
   },
@@ -405,21 +405,279 @@
    "theme": "dark"
   },
   "about-dark": {
-   "sha256": "ba2a61fc00c8c8c548e167ff0261ea3d7a1cca4fcbf6ed14d3cf4728dfc56528",
-   "bytes": 178790,
+   "sha256": "67ab9a80b2a13411d01971602833019256f141f1c8c577b89dd46e70e8a70306",
+   "bytes": 251539,
    "viewport": "desktop",
    "theme": "dark"
   },
   "about-light": {
-   "sha256": "23040a063f0038d1d9611b892cce8cd7c0a8805d6b832b8f1f0258a4c51445dd",
-   "bytes": 176796,
+   "sha256": "4b674caf9e99554990fefd9a26bdec9153910853d2351535f78783266c7bc9c1",
+   "bytes": 248453,
    "viewport": "desktop",
    "theme": "light"
   },
   "about-mobile": {
-   "sha256": "aec61a70370162154ed98617077f8556ffa2517d8602fbaa98b38f88c8ae5ab7",
-   "bytes": 84083,
+   "sha256": "3415a99873316f675e5ecfc78d7ac15ddf909fca5689936f4de07bdddbfd2194",
+   "bytes": 88524,
    "viewport": "mobile",
+   "theme": "dark"
+  },
+  "dashboard-compact-dark": {
+   "sha256": "5e5536599b996e22249b5e508a9a94986db0fbb9d82d652f90ea0f7e7dd9a7f9",
+   "bytes": 63706,
+   "viewport": "compact",
+   "theme": "dark"
+  },
+  "dashboard-compact-light": {
+   "sha256": "fa20e6ff6fc4d25c32308a8371ba8483edddb2a46dfbfeb1cb808511d13a523a",
+   "bytes": 65760,
+   "viewport": "compact",
+   "theme": "light"
+  },
+  "play-compact-dark": {
+   "sha256": "2b130a1ed2c9d70180d23cb1dab27e8b614bbe432ecc32a26294c42a1099ccd6",
+   "bytes": 44714,
+   "viewport": "compact",
+   "theme": "dark"
+  },
+  "play-compact-light": {
+   "sha256": "274e4873298c024171e8fa4dbd32c95ca1fbf722150f9b4b1f0929b4bb66d423",
+   "bytes": 45111,
+   "viewport": "compact",
+   "theme": "light"
+  },
+  "analysis-compact-dark": {
+   "sha256": "a52bb882c281578522d869270f39a1fbce0225898592fe21e5b4656981e26aa3",
+   "bytes": 37992,
+   "viewport": "compact",
+   "theme": "dark"
+  },
+  "analysis-compact-light": {
+   "sha256": "ec2dd380e8fe26a3fc8e857d7cb4b4ec96cd497bf02e024d94566915eb678b2e",
+   "bytes": 38119,
+   "viewport": "compact",
+   "theme": "light"
+  },
+  "puzzle-compact-dark": {
+   "sha256": "169f1112fce5c388719e66c7422ea2e5c571fce6d13b0bc2b9cd5a27a31a93e9",
+   "bytes": 41973,
+   "viewport": "compact",
+   "theme": "dark"
+  },
+  "puzzle-compact-light": {
+   "sha256": "4445a40c725be65b1194837c8bd92daae2205444c94e7bab0757b156be423c33",
+   "bytes": 41622,
+   "viewport": "compact",
+   "theme": "light"
+  },
+  "openings-compact-dark": {
+   "sha256": "123539e432d6670a1e2004e527874c3c060c1177fc49415424529d145fcec5b3",
+   "bytes": 39024,
+   "viewport": "compact",
+   "theme": "dark"
+  },
+  "openings-compact-light": {
+   "sha256": "ed9dd6efe9a2c68b5d91e41db63b194987bf28c0e0ee79bf0236a1b13d1bdf39",
+   "bytes": 39751,
+   "viewport": "compact",
+   "theme": "light"
+  },
+  "library-compact-dark": {
+   "sha256": "a4959caabaf859f2d0736ad0ee70eb16e510fea539a9d252daff1bfa8fedb4ad",
+   "bytes": 37767,
+   "viewport": "compact",
+   "theme": "dark"
+  },
+  "library-compact-light": {
+   "sha256": "07a0b9af6ffd6078e7ccb3a525ab48895ea7aa30c5e8ac6702bbe2f589a3202a",
+   "bytes": 37541,
+   "viewport": "compact",
+   "theme": "light"
+  },
+  "tools-compact-dark": {
+   "sha256": "2c631e95fc3b222fd2d232e9ab4599c06a73bc58315057665846f1f4586307ca",
+   "bytes": 44369,
+   "viewport": "compact",
+   "theme": "dark"
+  },
+  "tools-compact-light": {
+   "sha256": "90b1478b41bcb6a7dc08e0f72380cf0b2a190ad98aeef060eb353443a92e0018",
+   "bytes": 44353,
+   "viewport": "compact",
+   "theme": "light"
+  },
+  "settings-compact-dark": {
+   "sha256": "306a1228c0a97c47e9f7302fdb06090942431a39a4ec45ce81ddb476d1bbe88b",
+   "bytes": 36993,
+   "viewport": "compact",
+   "theme": "dark"
+  },
+  "settings-compact-light": {
+   "sha256": "80a0cfff2af688a009932282c7af8319065eaa33d5cc7784d56623c17c375089",
+   "bytes": 36393,
+   "viewport": "compact",
+   "theme": "light"
+  },
+  "about-compact-dark": {
+   "sha256": "e5d0c2915c4c524bfdb1ddbad827cb686558b3a6d0da0a52143d07f45bf3d09a",
+   "bytes": 51749,
+   "viewport": "compact",
+   "theme": "dark"
+  },
+  "about-compact-light": {
+   "sha256": "22c489b183b025601475924b9fc50ef145cdfcacdaca65d8615164af99af3405",
+   "bytes": 51296,
+   "viewport": "compact",
+   "theme": "light"
+  },
+  "dashboard-forced-colors": {
+   "sha256": "fd63b7f7a5d47542b79fbaeb3dcd3b0af434156b84bd736add23f55ff75b4ee8",
+   "bytes": 179844,
+   "viewport": "desktop",
+   "theme": "forced-colors"
+  },
+  "play-forced-colors": {
+   "sha256": "22e375aebe877c8c296f4b545e213a1eb4deb36d6bdc037d81977279a2eef647",
+   "bytes": 190369,
+   "viewport": "desktop",
+   "theme": "forced-colors"
+  },
+  "analysis-forced-colors": {
+   "sha256": "11323cb325f602f9e9c3c86f3dfbf69c07bc10f549234e0d995be4a53b55b510",
+   "bytes": 190135,
+   "viewport": "desktop",
+   "theme": "forced-colors"
+  },
+  "puzzle-forced-colors": {
+   "sha256": "d251cdd230f69db0ebc2e5612948882604116856ae4edd75ea51d10c652cbe4d",
+   "bytes": 166720,
+   "viewport": "desktop",
+   "theme": "forced-colors"
+  },
+  "openings-forced-colors": {
+   "sha256": "2bd9102d73184df94cf204dacc4e68fe06acd0233674b2176c5c502f33be4ece",
+   "bytes": 210305,
+   "viewport": "desktop",
+   "theme": "forced-colors"
+  },
+  "library-forced-colors": {
+   "sha256": "e771d660a0dde774da68c90ac84c8a60da3d1d6acc4fa3dde1b418bf9accc88b",
+   "bytes": 185086,
+   "viewport": "desktop",
+   "theme": "forced-colors"
+  },
+  "tools-forced-colors": {
+   "sha256": "a169814c3cad6f3c0ed7ac2b2c36afec5aad30d65b3b8ddac4c2e83a6b183315",
+   "bytes": 143638,
+   "viewport": "desktop",
+   "theme": "forced-colors"
+  },
+  "about-forced-colors": {
+   "sha256": "3fa58daa50d87f8688b393f96e3c8283ebde84459ae2f9eaecac6a4f0e1bba0b",
+   "bytes": 200750,
+   "viewport": "desktop",
+   "theme": "forced-colors"
+  },
+  "play-mobile-forced-colors": {
+   "sha256": "84c1200591848176b517f812832a65a86defab34db506ea2d6a04d08272b5c23",
+   "bytes": 54964,
+   "viewport": "mobile",
+   "theme": "forced-colors"
+  },
+  "settings-mobile-forced-colors": {
+   "sha256": "17f3eb58c0ed117821b586c345eb1bc2ee727628f3b2d111dbd1c7571cfc4ff6",
+   "bytes": 42630,
+   "viewport": "mobile",
+   "theme": "forced-colors"
+  },
+  "about-mobile-forced-colors": {
+   "sha256": "63b4f8896258fee67f9ee29307ce0908347193c857fa1a15b9412dfbbcfd5bd8",
+   "bytes": 70052,
+   "viewport": "mobile",
+   "theme": "forced-colors"
+  },
+  "settings-compact-forced-colors": {
+   "sha256": "b49a9e5b4033b2d2be0a4e995cd625d7cfab72c37f2c0fb79970abb2e310a912",
+   "bytes": 27409,
+   "viewport": "compact",
+   "theme": "forced-colors"
+  },
+  "dashboard-reduced-motion": {
+   "sha256": "cea81eb15d8469879c2c6a7beea20b258d25d3ff984c143d31d5d3f8d174e1e7",
+   "bytes": 288294,
+   "viewport": "desktop",
+   "theme": "dark"
+  },
+  "analysis-reduced-motion": {
+   "sha256": "f7a60d5f43b486e066abdd90b718b06a8c218b840e0a7c03e8c61efedc2583e1",
+   "bytes": 213894,
+   "viewport": "desktop",
+   "theme": "dark"
+  },
+  "puzzle-reduced-motion": {
+   "sha256": "877b59b773c3f752ac27ec7377b85547c0cbd7e19054636b6b7ee65412fcbcca",
+   "bytes": 190517,
+   "viewport": "desktop",
+   "theme": "dark"
+  },
+  "openings-reduced-motion": {
+   "sha256": "dcbbf92f8478ca70287d3b8fddb59c2a35acd49389ba27e421089c4ad0ec0f68",
+   "bytes": 243435,
+   "viewport": "desktop",
+   "theme": "dark"
+  },
+  "library-reduced-motion": {
+   "sha256": "edc453f33b08fa12ee582c4d6d7e49484828073e447d03b0679a6cfb68b56962",
+   "bytes": 229106,
+   "viewport": "desktop",
+   "theme": "dark"
+  },
+  "tools-reduced-motion": {
+   "sha256": "3a52241c4997828ad40383b082cf0b12618c171faab97a899f5f774010f12a4c",
+   "bytes": 169481,
+   "viewport": "desktop",
+   "theme": "dark"
+  },
+  "settings-reduced-motion": {
+   "sha256": "a39f00fc98dd5873d90e1a399ef676e3b5e1111993133f7e594c38d3d9d65870",
+   "bytes": 170053,
+   "viewport": "desktop",
+   "theme": "dark"
+  },
+  "about-reduced-motion": {
+   "sha256": "67ab9a80b2a13411d01971602833019256f141f1c8c577b89dd46e70e8a70306",
+   "bytes": 251539,
+   "viewport": "desktop",
+   "theme": "dark"
+  },
+  "play-mobile-reduced-motion": {
+   "sha256": "ae80a3b3f97595992ad92c5cfe5bec49fb431953b10140b0b902d66925145afa",
+   "bytes": 62865,
+   "viewport": "mobile",
+   "theme": "dark"
+  },
+  "puzzle-mobile-reduced-motion": {
+   "sha256": "47d50c6d11d63440d9658f902c8d2f2f3cd058a4b3b94de833260205042fcf08",
+   "bytes": 54190,
+   "viewport": "mobile",
+   "theme": "dark"
+  },
+  "play-3d-full": {
+   "sha256": "4e7552c06c84f49857046e61bd0e4525513f923e009a8d5dc95f60dad0d6e966",
+   "bytes": 300696,
+   "viewport": "desktop",
+   "theme": "dark"
+  },
+  "play-3d-full-mobile": {
+   "sha256": "5091bba1283d10d1122a897594b3078368fec98f20e96e66bd38fad2f2d87a5a",
+   "bytes": 124736,
+   "viewport": "mobile",
+   "theme": "dark"
+  },
+  "play-3d-full-compact": {
+   "sha256": "7dfc1b434c19db31e90f62f575c2eafe54fb3704151628946f2d0c9c51be5818",
+   "bytes": 85356,
+   "viewport": "compact",
    "theme": "dark"
   }
  }

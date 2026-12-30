@@ -263,31 +263,40 @@ export function downloadText(filename, text, mime = 'text/plain;charset=utf-8') 
   }, 200);
 }
 
-export async function copyText(text, message = 'Copied to clipboard') {
+function legacyCopy(text) {
+  // navigator.clipboard is only available in secure contexts (localhost/HTTPS),
+  // so LAN HTTP origins rely on this selection + execCommand fallback.
+  const area = h('textarea', { class: 'copy-fallback', 'aria-hidden': 'true', readonly: true, tabindex: '-1' });
+  area.value = text;
+  area.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:1px;padding:0;border:0;opacity:0;pointer-events:none;';
+  document.body.append(area);
   let ok = false;
   try {
-    if (navigator.clipboard?.writeText) {
-      await navigator.clipboard.writeText(text);
-      ok = true;
-    }
+    area.focus({ preventScroll: true });
+    area.select();
+    area.setSelectionRange(0, text.length);
+    ok = document.execCommand('copy');
   } catch {
     ok = false;
+  } finally {
+    area.remove();
   }
-  if (!ok) {
+  return ok;
+}
+
+export async function copyText(text, message = 'Copied to clipboard') {
+  let ok = false;
+  if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText && window.isSecureContext) {
     try {
-      const area = h('textarea', { class: 'sr-only', 'aria-hidden': 'true' });
-      area.value = text;
-      document.body.append(area);
-      area.select();
-      document.execCommand('copy');
-      area.remove();
+      await navigator.clipboard.writeText(text);
       ok = true;
     } catch {
       ok = false;
     }
   }
+  if (!ok) ok = legacyCopy(String(text ?? ''));
   toast(ok ? message : 'Could not copy — select the text manually.', { kind: ok ? 'good' : 'warn', duration: 3200 });
-  announce(message);
+  announce(ok ? message : 'Could not copy to the clipboard.');
   return ok;
 }
 

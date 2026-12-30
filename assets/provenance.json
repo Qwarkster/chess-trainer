@@ -1,0 +1,1202 @@
+{
+  "schema": "tempo.provenance.v1",
+  "generated": "2026-12-30",
+  "project": "Tempo (chess-trainer)",
+  "repository": "Qwarkster/chess-trainer",
+  "app_licence": "GPL-3.0-or-later",
+  "policy": "Original artwork/marks/3D models are GPL-3.0-or-later; fonts are SIL OFL 1.1; vendored libraries keep their permissive licences; data subsets are CC0 1.0. No remote fonts, images or scripts are loaded by the app.",
+  "records": {
+    "application": {
+      "licence": "GPL-3.0-or-later",
+      "licence_path": "LICENSE",
+      "licence_sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986",
+      "licence_bytes": 35149,
+      "notice_path": "NOTICE",
+      "notice_sha256": "e6f14379fe67f43f810662694871bc50e18688c28c6a1afd5b3603dce8db9b15",
+      "notice_bytes": 3251,
+      "notes_path": "notes/ART.md"
+    },
+    "asset_manifest": {
+      "path": "web/assets/manifest.json",
+      "schema": "tempo.assets.v1",
+      "generated": "2026-12-29",
+      "sha256": "715df9a18b6d76e278ae01e0b5783d4f57f2548fe19c6fcaa6c6a46d2be108bf",
+      "bytes": 42885,
+      "entries": 115,
+      "counts": {
+        "total": 115
+      },
+      "source_package": "agents/frontend/artifacts/chess-trainer-design"
+    },
+    "art_direction": {
+      "source_package": "agents/frontend/artifacts/chess-trainer-design",
+      "description": "Tempo design package: tokens, Tempo Geometric 2D pieces, icons, brand marks, four board themes, Tempo Monolith 3D GLBs and OFL fonts. Copied under web/ with sha256 provenance; 3D models rebuilt deterministically with SolidCraft 0.72.1."
+    },
+    "models_3d": {
+      "build_report_path": "web/assets/3d/pieces/build-report.json",
+      "build_report_sha256": "4b3aba8988d9a2ac96b1d4d2ebe119a52a4292abe830b8f8201ca1e56293fe94",
+      "tool": "SolidCraft 0.72.1 (solidcraft-cli, headless)",
+      "date": "2026-12-29",
+      "contract": "glTF 2.0 binary \u00b7 Y-up \u00b7 metres \u00b7 base at y=0 \u00b7 1 mesh/material per piece \u00b7 no textures v1",
+      "licence": "GPL-3.0-or-later",
+      "totals": {
+        "piece_bytes": 697896,
+        "piece_triangles": 21640,
+        "piece_mb": 0.698,
+        "all_ok": true
+      },
+      "board": {
+        "path": "web/assets/3d/board.glb",
+        "sha256": "cc5b16a60c619216dedc016ac1ef4d02e716104c411cf196e3aed9bfa14b6a14",
+        "bytes": 2568,
+        "triangles": 28,
+        "script": "3d/solidcraft-scripts/board.solidcraft.json",
+        "y_up": true,
+        "base_at_zero": true
+      },
+      "pieces": {
+        "pawn": {
+          "path": "web/assets/3d/pieces/pawn.glb",
+          "sha256": "0e808964be24010055b081b677bed27a7f121f37a003e5f62f5b3759193d4082",
+          "bytes": 130512,
+          "triangles": 4152,
+          "height_mm": 40,
+          "script": "3d/solidcraft-scripts/pawn.solidcraft.json",
+          "y_up": true,
+          "base_at_zero": true
+        },
+        "rook": {
+          "path": "web/assets/3d/pieces/rook.glb",
+          "sha256": "640dd5904e7c40fb3e5ae9f8e56fd2842960c113216441f244dedd49c9c0a59a",
+          "bytes": 117600,
+          "triangles": 3800,
+          "height_mm": 46,
+          "script": "3d/solidcraft-scripts/rook.solidcraft.json",
+          "y_up": true,
+          "base_at_zero": true
+        },
+        "knight": {
+          "path": "web/assets/3d/pieces/knight.glb",
+          "sha256": "b99f1ea5e82614d3b834cd40ec5df366ef39241aa5087f3d587fc2129b862ddd",
+          "bytes": 26952,
+          "triangles": 784,
+          "height_mm": 55,
+          "script": "3d/solidcraft-scripts/knight.solidcraft.json",
+          "y_up": true,
+          "base_at_zero": true
+        },
+        "bishop": {
+          "path": "web/assets/3d/pieces/bishop.glb",
+          "sha256": "1ff09e7ccb2e62001749d44cbd58fe2546e5e8aa7bc4baab0563e4e6915896ae",
+          "bytes": 146168,
+          "triangles": 4662,
+          "height_mm": 58,
+          "script": "3d/solidcraft-scripts/bishop.solidcraft.json",
+          "y_up": true,
+          "base_at_zero": true
+        },
+        "queen": {
+          "path": "web/assets/3d/pieces/queen.glb",
+          "sha256": "85fe6c62997232eb5750e74ad50ccbd7ae971ee02146d0dc9f5335e1ee5c0e9b",
+          "bytes": 139636,
+          "triangles": 4192,
+          "height_mm": 68,
+          "script": "3d/solidcraft-scripts/queen.solidcraft.json",
+          "y_up": true,
+          "base_at_zero": true
+        },
+        "king": {
+          "path": "web/assets/3d/pieces/king.glb",
+          "sha256": "d8541b0bd75d5e31c84655e78da138332081ab7ef6cb7e780a7569ac082f98ff",
+          "bytes": 137028,
+          "triangles": 4050,
+          "height_mm": 86,
+          "script": "3d/solidcraft-scripts/king.solidcraft.json",
+          "y_up": true,
+          "base_at_zero": true
+        }
+      }
+    },
+    "fonts": [
+      {
+        "family": "Inter",
+        "path": "web/fonts/Inter-latin.woff2",
+        "sha256": "7607354f1c7c3affaa83d5efbc70b35528d5f4a9d2976f5537c21a5ffc9caa90",
+        "bytes": 48368,
+        "licence": "SIL OFL 1.1",
+        "licence_path": "web/fonts/licenses/Inter-OFL.txt",
+        "licence_sha256": "5b9321a4298cfeb6b34354164a1c3afc3db114569984c502b9b35d988fd58c57"
+      },
+      {
+        "family": "JetBrains Mono",
+        "path": "web/fonts/JetBrainsMono-latin.woff2",
+        "sha256": "83c005d49d8a6a50474c73a5a36ac0468076e9c4a29da7bdb14995d80560a5be",
+        "bytes": 31432,
+        "licence": "SIL OFL 1.1",
+        "licence_path": "web/fonts/licenses/JetBrainsMono-OFL.txt",
+        "licence_sha256": "b2fe5e8987594e9ffd1d2ca52a2f5d73eb8335243893c5d6254b5ad69269591d"
+      },
+      {
+        "family": "Merriweather",
+        "path": "web/fonts/Merriweather-latin.woff2",
+        "sha256": "4fbe8dd9c23b1fd62a988bb8a69b8e692d810f773d9ef6ebca2ba2760c7b11ee",
+        "bytes": 97548,
+        "licence": "SIL OFL 1.1",
+        "licence_path": "web/fonts/licenses/Merriweather-OFL.txt",
+        "licence_sha256": "715bd349bfa6116f99e351e1548321dcfa25b91df65502d22ca8d624557697d2"
+      },
+      {
+        "family": "Montserrat",
+        "path": "web/fonts/Montserrat-latin.woff2",
+        "sha256": "06b16db7a969135d48d38c49183be7fb88d4452e2a3011957c7851941f4e4879",
+        "bytes": 37956,
+        "licence": "SIL OFL 1.1",
+        "licence_path": "web/fonts/licenses/Montserrat-OFL.txt",
+        "licence_sha256": "8b7141c03fa4f8d44e6345d5d4931709290f0f67875e452e95ac1fd3a027802e"
+      }
+    ],
+    "vendored": [
+      {
+        "component": "chess.js",
+        "version": "1.4.0",
+        "licence": "BSD-2-Clause",
+        "path": "web/vendor/chess.js/chess.js",
+        "sha256": "76c7c34f0e2e9ab076521a5d6fe786a9cce537bb1b6f29d32a9c9970b5b232d2",
+        "version_path": "web/vendor/chess.js/VERSION",
+        "version_sha256": "4b0b026486be5034cef8d17616e2f391f314b5b397ee358be29d1340aae55e3f",
+        "licence_path": "web/vendor/chess.js/LICENSE",
+        "licence_sha256": "0b3a3c2b4432a26bb18f9d06f5bba4de015bcc980306b7db28b06025495e2186"
+      },
+      {
+        "component": "three.js",
+        "version": "0.188.0",
+        "licence": "MIT",
+        "path": "web/vendor/three/three.module.js",
+        "sha256": "39285d39d35cc2200d6f702a4ecdd72289ee905fdc47efee823b3b254221e25d",
+        "core_path": "web/vendor/three/three.core.js",
+        "core_sha256": "d1b39908842386771ba74ea324af1e0e9778f9c3667a95fb2e4bef07038519a7",
+        "version_path": "web/vendor/three/VERSION",
+        "version_sha256": "de7e754ce4020c995540d8a0939529a112c530f4b3662dd4193d0d8f7ddcf394",
+        "licence_path": "web/vendor/three/LICENSE",
+        "licence_sha256": "8b378ebe60e2fe500158cb0ac71cb5e8b7d92953c2abcc63a0eb90499653b5bc"
+      },
+      {
+        "component": "three.js GLTFLoader addon",
+        "version": "0.188.0",
+        "licence": "MIT",
+        "path": "web/vendor/three/addons/loaders/GLTFLoader.js",
+        "sha256": "717f702725ebd3b22b5af22f89695b6389b4e0d9c8b5c30ac2a1031f1ed4a671",
+        "licence_path": "web/vendor/three/LICENSE",
+        "licence_sha256": "8b378ebe60e2fe500158cb0ac71cb5e8b7d92953c2abcc63a0eb90499653b5bc"
+      },
+      {
+        "component": "three.js SkeletonUtils addon",
+        "version": "0.188.0",
+        "licence": "MIT",
+        "path": "web/vendor/three/addons/utils/SkeletonUtils.js",
+        "sha256": "b1632a703206c3d830de9fcbe515696770d04b71a15ee6b50afa6d2c3298c86f",
+        "licence_path": "web/vendor/three/LICENSE",
+        "licence_sha256": "8b378ebe60e2fe500158cb0ac71cb5e8b7d92953c2abcc63a0eb90499653b5bc"
+      },
+      {
+        "component": "axe-core (QA harness only, not shipped in app)",
+        "licence": "MPL-2.0",
+        "path": "scripts/visual/vendor/axe.min.js",
+        "sha256": "b511cd9dec01c76f4b2ad1723b66b6db37d4c2eb4ed199076e1829d9ee7b75e3",
+        "licence_path": "scripts/visual/vendor/axe-core-LICENSE.txt",
+        "licence_sha256": "af175b9d96ee93c21a036152e1b905b0b95304d4ae8c2c921c7609100ba8df7e",
+        "third_party_licence_path": "scripts/visual/vendor/axe-core-LICENSE-3RD-PARTY.txt",
+        "third_party_licence_sha256": "4f8563870d0fca38bbc3e00b6f670cb7fa9f380ba9f26a7f7d1184a6b18b1653"
+      }
+    ],
+    "data": {
+      "manifest_path": "data/manifest.json",
+      "manifest_schema": "tempo.data.v1",
+      "manifest_sha256": "15a2ef48a5f9a36e1b92c65c926fc43516cf0281e8eaaac6ac20061339f15ae9",
+      "datasets": {
+        "openings": {
+          "attribution": "Opening names from lichess-org/chess-openings (CC0 1.0).",
+          "licence": "CC0-1.0",
+          "count": 3865,
+          "source": {
+            "commit": "468fab651fdf9d85683f1536b60a90c069b45c32",
+            "repository": "https://github.com/lichess-org/chess-openings",
+            "retrieved": "2026-12-30"
+          },
+          "files": {
+            "a.tsv": {
+              "sha256": "3282e4c9155289a29224f9a85fba0decb46efa35c2fa5e39662d2ac48fb0f793",
+              "bytes": 67257
+            },
+            "b.tsv": {
+              "sha256": "1caf6e1d6c95bb98a146d2fbd762aec8509941bc690629a7b32a97a236d7f6e1",
+              "bytes": 78137
+            },
+            "c.tsv": {
+              "sha256": "ebae9b555b1d2b9384865f6085ee51c30779aa5d4572d447901b43d173a3f571",
+              "bytes": 132303
+            },
+            "d.tsv": {
+              "sha256": "1cf4057a8aece94f27bb3f278ad410ee2844831a642364eeceaafa091dbcceda",
+              "bytes": 73318
+            },
+            "e.tsv": {
+              "sha256": "c77173d82ed8a4a08605857b2cabf93bdbd18d208c8158c38029ae4fbb6085f7",
+              "bytes": 44059
+            }
+          }
+        },
+        "puzzles": {
+          "attribution": "Puzzles and game database exports from Lichess (CC0 1.0); subset selected by Tempo.",
+          "licence": "CC0-1.0",
+          "count": 30000,
+          "source": {
+            "bytes": 311006374,
+            "page": "https://database.lichess.org/#puzzles",
+            "retrieved": "2026-12-30",
+            "rows": 6217718,
+            "sha256": "5ca83388981ff2f480ebc2e18f532bef820ec89312ec0583cd5c19a9d52ef12a",
+            "url": "https://database.lichess.org/lichess_db_puzzle.csv.zst"
+          }
+        }
+      }
+    }
+  },
+  "assets": [
+    {
+      "path": "web/styles/tokens.css",
+      "kind": "tokens",
+      "bytes": 4186,
+      "sha256": "ed1c013e0d8f3d28266ecfc4525a5ee3571238255b01585bded7a8a3f7f75ab7",
+      "source": "agents/frontend/artifacts/chess-trainer-design/tokens/tokens.css",
+      "licence": "Project original (GPL-3.0-or-later)",
+      "note": "Wave 2 T2.2: added the missing closing brace for the dark @media block so light-theme tokens apply outside dark system schemes."
+    },
+    {
+      "path": "web/data/tokens.json",
+      "kind": "tokens",
+      "bytes": 6163,
+      "sha256": "d8de262d1c92979f543a18853757e56db9fe4e7ecf7ab4826aebe63a5b588eca",
+      "source": "agents/frontend/artifacts/chess-trainer-design/tokens/tokens.json",
+      "licence": "Project original (GPL-3.0-or-later)"
+    },
+    {
+      "path": "web/data/board-themes.json",
+      "kind": "tokens",
+      "bytes": 2471,
+      "sha256": "cf93ffcdd22bbda09ce31099bb9ab4c6ea46ba8cd9da789bd2ebab7a229872ea",
+      "source": "agents/frontend/artifacts/chess-trainer-design/tokens/board-themes.json",
+      "licence": "Project original (GPL-3.0-or-later)"
+    },
+    {
+      "path": "web/data/move-classification.json",
+      "kind": "tokens",
+      "bytes": 1184,
+      "sha256": "ca872f36c817c19776a07b373dee417cc845679d631509e3b8398a58edb347f4",
+      "source": "agents/frontend/artifacts/chess-trainer-design/tokens/move-classification.json",
+      "licence": "Project original (GPL-3.0-or-later)"
+    },
+    {
+      "path": "web/data/keyboard-map.json",
+      "kind": "tokens",
+      "bytes": 714,
+      "sha256": "8975aeb29cceb5d8d19cdacda6cad7dbde2c4dadadad0a01b4cfdb753262e95e",
+      "source": "agents/frontend/artifacts/chess-trainer-design/tokens/keyboard-map.json",
+      "licence": "Project original (GPL-3.0-or-later)"
+    },
+    {
+      "path": "web/assets/pieces/2d/bB.svg",
+      "kind": "artwork-2d-pieces",
+      "bytes": 853,
+      "sha256": "5f358e5afcbe57f195a96fc33200bd8b75e5f40f6040b5942552e48626a15e60",
+      "source": "agents/frontend/artifacts/chess-trainer-design/assets/pieces-2d/bB.svg",
+      "licence": "Project original artwork (GPL-3.0-or-later)"
+    },
+    {
+      "path": "web/assets/pieces/2d/bK.svg",
+      "kind": "artwork-2d-pieces",
+      "bytes": 818,
+      "sha256": "49c636be9d8ba14586b4e4bf46f14f9ba9f18a61d6a0aa8960286a8c1f3f4033",
+      "source": "agents/frontend/artifacts/chess-trainer-design/assets/pieces-2d/bK.svg",
+      "licence": "Project original artwork (GPL-3.0-or-later)"
+    },
+    {
+      "path": "web/assets/pieces/2d/bN.svg",
+      "kind": "artwork-2d-pieces",
+      "bytes": 698,
+      "sha256": "6be1ae495ed387ba3b068ac30fb1748ce8cbc1f65b08380bd26d5d1571733ebc",
+      "source": "agents/frontend/artifacts/chess-trainer-design/assets/pieces-2d/bN.svg",
+      "licence": "Project original artwork (GPL-3.0-or-later)"
+    },
+    {
+      "path": "web/assets/pieces/2d/bP.svg",
+      "kind": "artwork-2d-pieces",
+      "bytes": 515,
+      "sha256": "8717b88d6096dff9536821ebe4aab48c06ae6857f35b8e235b22e70966913023",
+      "source": "agents/frontend/artifacts/chess-trainer-design/assets/pieces-2d/bP.svg",
+      "licence": "Project original artwork (GPL-3.0-or-later)"
+    },
+    {
+      "path": "web/assets/pieces/2d/bQ.svg",
+      "kind": "artwork-2d-pieces",
+      "bytes": 1129,
+      "sha256": "7671dd5f02ba775272b67daec66ba493693228c2c37f5672f4b294dd454bfe8f",
+      "source": "agents/frontend/artifacts/chess-trainer-design/assets/pieces-2d/bQ.svg",
+      "licence": "Project original artwork (GPL-3.0-or-later)"
+    },
+    {
+      "path": "web/assets/pieces/2d/bR.svg",
+      "kind": "artwork-2d-pieces",
+      "bytes": 641,
+      "sha256": "786d514fe348ed5670e516f99b30435157f1cffd7b06e1430c3fb356eaa08807",
+      "source": "agents/frontend/artifacts/chess-trainer-design/assets/pieces-2d/bR.svg",
+      "licence": "Project original artwork (GPL-3.0-or-later)"
+    },
+    {
+      "path": "web/assets/pieces/2d/pieces-2d-sheet.png",
+      "kind": "artwork-2d-pieces",
+      "bytes": 55633,
+      "sha256": "f532df2044e7dbe0d728c4f8ce49c84fa2dae5f77ddfd864daa59f07de9cd9e7",
+      "source": "agents/frontend/artifacts/chess-trainer-design/assets/pieces-2d/pieces-2d-sheet.png",
+      "licence": "Project original artwork (GPL-3.0-or-later)"
+    },
+    {
+      "path": "web/assets/pieces/2d/wB.svg",
+      "kind": "artwork-2d-pieces",
+      "bytes": 853,
+      "sha256": "d06faedc073dbefcf64ceed6054ba891cb2b87a4a6539cf22a011f60764e2762",
+      "source": "agents/frontend/artifacts/chess-trainer-design/assets/pieces-2d/wB.svg",
+      "licence": "Project original artwork (GPL-3.0-or-later)"
+    },
+    {
+      "path": "web/assets/pieces/2d/wK.svg",
+      "kind": "artwork-2d-pieces",
+      "bytes": 818,
+      "sha256": "0baf92f793464d0d0ec4f61b48ad04c078d9152e6aee07306d2b4b608baf5907",
+      "source": "agents/frontend/artifacts/chess-trainer-design/assets/pieces-2d/wK.svg",
+      "licence": "Project original artwork (GPL-3.0-or-later)"
+    },
+    {
+      "path": "web/assets/pieces/2d/wN.svg",
+      "kind": "artwork-2d-pieces",
+      "bytes": 698,
+      "sha256": "6668915b15271a6d2933b08210021b8024d2fe9166b1ed2259857ac68995da08",
+      "source": "agents/frontend/artifacts/chess-trainer-design/assets/pieces-2d/wN.svg",
+      "licence": "Project original artwork (GPL-3.0-or-later)"
+    },
+    {
+      "path": "web/assets/pieces/2d/wP.svg",
+      "kind": "artwork-2d-pieces",
+      "bytes": 515,
+      "sha256": "9f7d30ad43a750847bfb2941440108f87d8d253107006328632fe75b26af8578",
+      "source": "agents/frontend/artifacts/chess-trainer-design/assets/pieces-2d/wP.svg",
+      "licence": "Project original artwork (GPL-3.0-or-later)"
+    },
+    {
+      "path": "web/assets/pieces/2d/wQ.svg",
+      "kind": "artwork-2d-pieces",
+      "bytes": 1129,
+      "sha256": "75b82dcd8efeb2780b8a0b93caf0dbddba6991df0d95d25a5169274676cfddec",
+      "source": "agents/frontend/artifacts/chess-trainer-design/assets/pieces-2d/wQ.svg",
+      "licence": "Project original artwork (GPL-3.0-or-later)"
+    },
+    {
+      "path": "web/assets/pieces/2d/wR.svg",
+      "kind": "artwork-2d-pieces",
+      "bytes": 641,
+      "sha256": "0540cff16b87cdcfd0d0fdc261dd14906cf292b0b9437d51ba553d083343985f",
+      "source": "agents/frontend/artifacts/chess-trainer-design/assets/pieces-2d/wR.svg",
+      "licence": "Project original artwork (GPL-3.0-or-later)"
+    },
+    {
+      "path": "web/assets/icons/analyze.svg",
+      "kind": "artwork-icons",
+      "bytes": 398,
+      "sha256": "21ccbeba8c887131bd017fe4d617d4df4cabbe26d5d847d4f1a7da6454709b33",
+      "source": "agents/frontend/artifacts/chess-trainer-design/assets/icons/analyze.svg",
+      "licence": "Project original artwork (GPL-3.0-or-later)"
+    },
+    {
+      "path": "web/assets/icons/arrow_right.svg",
+      "kind": "artwork-icons",
+      "bytes": 383,
+      "sha256": "48f646a6cfbe815d83b1eb8371690fc61711b4b87cc3c5ff8928f5c9fb32d756",
+      "source": "agents/frontend/artifacts/chess-trainer-design/assets/icons/arrow_right.svg",
+      "licence": "Project original artwork (GPL-3.0-or-later)"
+    },
+    {
+      "path": "web/assets/icons/arrow_up_right.svg",
+      "kind": "artwork-icons",
+      "bytes": 381,
+      "sha256": "e247b6fc14ed9338190e87867a12ad3e44467aaf61390428478bd31fd51c2f67",
+      "source": "agents/frontend/artifacts/chess-trainer-design/assets/icons/arrow_up_right.svg",
+      "licence": "Project original artwork (GPL-3.0-or-later)"
+    },
+    {
+      "path": "web/assets/icons/bolt.svg",
+      "kind": "artwork-icons",
+      "bytes": 277,
+      "sha256": "892ea86f0cf7e80f235426bcfae959ca069d6424f3712a271b9e7ac0bcd3dacb",
+      "source": "agents/frontend/artifacts/chess-trainer-design/assets/icons/bolt.svg",
+      "licence": "Project original artwork (GPL-3.0-or-later)"
+    },
+    {
+      "path": "web/assets/icons/bookmark.svg",
+      "kind": "artwork-icons",
+      "bytes": 275,
+      "sha256": "682d4fabd392f749f824a94c2923e5236b8029988425aebd14ac079a8fdeaf6b",
+      "source": "agents/frontend/artifacts/chess-trainer-design/assets/icons/bookmark.svg",
+      "licence": "Project original artwork (GPL-3.0-or-later)"
+    },
+    {
+      "path": "web/assets/icons/check.svg",
+      "kind": "artwork-icons",
+      "bytes": 259,
+      "sha256": "4f6f3b25ca13b23452d954bca4bf9153d1f28b2aceb4f30d9fc37a9b13b75de1",
+      "source": "agents/frontend/artifacts/chess-trainer-design/assets/icons/check.svg",
+      "licence": "Project original artwork (GPL-3.0-or-later)"
+    },
+    {
+      "path": "web/assets/icons/chevron_down.svg",
+      "kind": "artwork-icons",
+      "bytes": 261,
+      "sha256": "df0cb6c7c1f10111ef97fb0d6c0a84acbd6fac3def0a643f3ba609345ffa6c3f",
+      "source": "agents/frontend/artifacts/chess-trainer-design/assets/icons/chevron_down.svg",
+      "licence": "Project original artwork (GPL-3.0-or-later)"
+    },
+    {
+      "path": "web/assets/icons/chevron_left.svg",
+      "kind": "artwork-icons",
+      "bytes": 262,
+      "sha256": "84bd4b392e22a74326982f91e2de17add102d4a2c008e3aaa212d8c23f12ed4f",
+      "source": "agents/frontend/artifacts/chess-trainer-design/assets/icons/chevron_left.svg",
+      "licence": "Project original artwork (GPL-3.0-or-later)"
+    },
+    {
+      "path": "web/assets/icons/chevron_right.svg",
+      "kind": "artwork-icons",
+      "bytes": 262,
+      "sha256": "b9484bf81250220fe20525797680f18c49def8ae219ed4e69d10ee6fd858e008",
+      "source": "agents/frontend/artifacts/chess-trainer-design/assets/icons/chevron_right.svg",
+      "licence": "Project original artwork (GPL-3.0-or-later)"
+    },
+    {
+      "path": "web/assets/icons/clock.svg",
+      "kind": "artwork-icons",
+      "bytes": 339,
+      "sha256": "61ae95ef29421efd2a1ebb0906a5b1bdf0ca41cede3d2e97884ec0de4bf451ff",
+      "source": "agents/frontend/artifacts/chess-trainer-design/assets/icons/clock.svg",
+      "licence": "Project original artwork (GPL-3.0-or-later)"
+    },
+    {
+      "path": "web/assets/icons/copy.svg",
+      "kind": "artwork-icons",
+      "bytes": 350,
+      "sha256": "276f2b21cc6e227da3cb5bb2384078447b45587da48be79e41cea0cdb42a0abc",
+      "source": "agents/frontend/artifacts/chess-trainer-design/assets/icons/copy.svg",
+      "licence": "Project original artwork (GPL-3.0-or-later)"
+    },
+    {
+      "path": "web/assets/icons/crown.svg",
+      "kind": "artwork-icons",
+      "bytes": 295,
+      "sha256": "ab3e6abe67eeb8443fa40cd6126fe4a091d26a447eaa5f0367eb1525f49e8a21",
+      "source": "agents/frontend/artifacts/chess-trainer-design/assets/icons/crown.svg",
+      "licence": "Project original artwork (GPL-3.0-or-later)"
+    },
+    {
+      "path": "web/assets/icons/cube.svg",
+      "kind": "artwork-icons",
+      "bytes": 771,
+      "sha256": "08c169256744ba18051ccb3a717538e0b6bfeefae1a4fa1d5f44d0b50b1a5b03",
+      "source": "agents/frontend/artifacts/chess-trainer-design/assets/icons/cube.svg",
+      "licence": "Project original artwork (GPL-3.0-or-later)"
+    },
+    {
+      "path": "web/assets/icons/download.svg",
+      "kind": "artwork-icons",
+      "bytes": 509,
+      "sha256": "ed8bd091e34ab22fe61d9f018f6195f2f9a063ff6ec78a4d54a673f47c589742",
+      "source": "agents/frontend/artifacts/chess-trainer-design/assets/icons/download.svg",
+      "licence": "Project original artwork (GPL-3.0-or-later)"
+    },
+    {
+      "path": "web/assets/icons/external.svg",
+      "kind": "artwork-icons",
+      "bytes": 517,
+      "sha256": "ec09c2d9e436eb190d99556a67ddf60dad306aa454c33de1e0a9c3e86e541f84",
+      "source": "agents/frontend/artifacts/chess-trainer-design/assets/icons/external.svg",
+      "licence": "Project original artwork (GPL-3.0-or-later)"
+    },
+    {
+      "path": "web/assets/icons/eye.svg",
+      "kind": "artwork-icons",
+      "bytes": 414,
+      "sha256": "02901aabc764e2bae3d21e563574138a11147f0c331b9bbb8783b8b9cf4cbb94",
+      "source": "agents/frontend/artifacts/chess-trainer-design/assets/icons/eye.svg",
+      "licence": "Project original artwork (GPL-3.0-or-later)"
+    },
+    {
+      "path": "web/assets/icons/filter.svg",
+      "kind": "artwork-icons",
+      "bytes": 274,
+      "sha256": "0acbd704acfd807af5a5cc1207a46cf57677fab7550a9949c1b732d8ce8e7fe5",
+      "source": "agents/frontend/artifacts/chess-trainer-design/assets/icons/filter.svg",
+      "licence": "Project original artwork (GPL-3.0-or-later)"
+    },
+    {
+      "path": "web/assets/icons/flag.svg",
+      "kind": "artwork-icons",
+      "bytes": 398,
+      "sha256": "b38e0503afb691a24a0f25c157e7f1fdbfc29cd47eced223e14af839e26b297a",
+      "source": "agents/frontend/artifacts/chess-trainer-design/assets/icons/flag.svg",
+      "licence": "Project original artwork (GPL-3.0-or-later)"
+    },
+    {
+      "path": "web/assets/icons/flame.svg",
+      "kind": "artwork-icons",
+      "bytes": 362,
+      "sha256": "c492f97390ec82636d00ee6eb08e1ef6977626f5559c4ef452dc0d08911142ab",
+      "source": "agents/frontend/artifacts/chess-trainer-design/assets/icons/flame.svg",
+      "licence": "Project original artwork (GPL-3.0-or-later)"
+    },
+    {
+      "path": "web/assets/icons/flip.svg",
+      "kind": "artwork-icons",
+      "bytes": 626,
+      "sha256": "852e4b49343842890759f186635008a9ccd343930ff0a45e0468f21f88074241",
+      "source": "agents/frontend/artifacts/chess-trainer-design/assets/icons/flip.svg",
+      "licence": "Project original artwork (GPL-3.0-or-later)"
+    },
+    {
+      "path": "web/assets/icons/grid.svg",
+      "kind": "artwork-icons",
+      "bytes": 716,
+      "sha256": "14a23814c3c49cdb486b6d0ba247df8220a5394d75063140881eb4439c659d80",
+      "source": "agents/frontend/artifacts/chess-trainer-design/assets/icons/grid.svg",
+      "licence": "Project original artwork (GPL-3.0-or-later)"
+    },
+    {
+      "path": "web/assets/icons/hint.svg",
+      "kind": "artwork-icons",
+      "bytes": 632,
+      "sha256": "d67118c31abb3b33f2680a9ebad7c944c77807fdc4160c3526a3d679dfbe6dfa",
+      "source": "agents/frontend/artifacts/chess-trainer-design/assets/icons/hint.svg",
+      "licence": "Project original artwork (GPL-3.0-or-later)"
+    },
+    {
+      "path": "web/assets/icons/history.svg",
+      "kind": "artwork-icons",
+      "bytes": 556,
+      "sha256": "ec9b74a9ba38af7d1b94c0b5c89e46f2b63e4acd6c38b008abd90fc6484278ac",
+      "source": "agents/frontend/artifacts/chess-trainer-design/assets/icons/history.svg",
+      "licence": "Project original artwork (GPL-3.0-or-later)"
+    },
+    {
+      "path": "web/assets/icons/home.svg",
+      "kind": "artwork-icons",
+      "bytes": 414,
+      "sha256": "30e2b4f3cb4a0e8f6baac2b62ede976b24a4994c0dfb655d0687cd3c33bd4f7d",
+      "source": "agents/frontend/artifacts/chess-trainer-design/assets/icons/home.svg",
+      "licence": "Project original artwork (GPL-3.0-or-later)"
+    },
+    {
+      "path": "web/assets/icons/info.svg",
+      "kind": "artwork-icons",
+      "bytes": 386,
+      "sha256": "20d3db41d8c1e3774f394dd405d55a7fa39dc6bf5a6465629d91c7c8b1f01610",
+      "source": "agents/frontend/artifacts/chess-trainer-design/assets/icons/info.svg",
+      "licence": "Project original artwork (GPL-3.0-or-later)"
+    },
+    {
+      "path": "web/assets/icons/keyboard.svg",
+      "kind": "artwork-icons",
+      "bytes": 847,
+      "sha256": "f0276cfaab23bea2528b303c237cbd1d9a98f79fcc7959deb6d253c2f5d4a640",
+      "source": "agents/frontend/artifacts/chess-trainer-design/assets/icons/keyboard.svg",
+      "licence": "Project original artwork (GPL-3.0-or-later)"
+    },
+    {
+      "path": "web/assets/icons/library.svg",
+      "kind": "artwork-icons",
+      "bytes": 266,
+      "sha256": "8bd1f5d5067c5b5f762c474df4aaadc4fb6492ea2c9b68337ad9bb21d437e8a1",
+      "source": "agents/frontend/artifacts/chess-trainer-design/assets/icons/library.svg",
+      "licence": "Project original artwork (GPL-3.0-or-later)"
+    },
+    {
+      "path": "web/assets/icons/lightning.svg",
+      "kind": "artwork-icons",
+      "bytes": 284,
+      "sha256": "11d11a92b7322df267f5b1949789704c0b66cc43303f83455a535c15c7bca330",
+      "source": "agents/frontend/artifacts/chess-trainer-design/assets/icons/lightning.svg",
+      "licence": "Project original artwork (GPL-3.0-or-later)"
+    },
+    {
+      "path": "web/assets/icons/lock.svg",
+      "kind": "artwork-icons",
+      "bytes": 401,
+      "sha256": "deb9066313154cde1328cd91b2de562cdc697c966eb9b355d6441cc68d48da88",
+      "source": "agents/frontend/artifacts/chess-trainer-design/assets/icons/lock.svg",
+      "licence": "Project original artwork (GPL-3.0-or-later)"
+    },
+    {
+      "path": "web/assets/icons/menu.svg",
+      "kind": "artwork-icons",
+      "bytes": 486,
+      "sha256": "ebcb87604215ec712cfe8bf79b22bffef2e43f0d7a12fb4d90f5cffb2dc7d0c0",
+      "source": "agents/frontend/artifacts/chess-trainer-design/assets/icons/menu.svg",
+      "licence": "Project original artwork (GPL-3.0-or-later)"
+    },
+    {
+      "path": "web/assets/icons/moon.svg",
+      "kind": "artwork-icons",
+      "bytes": 345,
+      "sha256": "4878462552a677da83186dc5f4007067f8652739572ea8f57cb5458832ac4dc6",
+      "source": "agents/frontend/artifacts/chess-trainer-design/assets/icons/moon.svg",
+      "licence": "Project original artwork (GPL-3.0-or-later)"
+    },
+    {
+      "path": "web/assets/icons/more.svg",
+      "kind": "artwork-icons",
+      "bytes": 282,
+      "sha256": "34c86d0e11553fcffe47821d64803cacf618ad89103328f7934d0e0fe37aeb12",
+      "source": "agents/frontend/artifacts/chess-trainer-design/assets/icons/more.svg",
+      "licence": "Project original artwork (GPL-3.0-or-later)"
+    },
+    {
+      "path": "web/assets/icons/openings.svg",
+      "kind": "artwork-icons",
+      "bytes": 454,
+      "sha256": "90241bc1f2607b0cce19cea3163136bada720382843d48a2f4d8a7eccb34681f",
+      "source": "agents/frontend/artifacts/chess-trainer-design/assets/icons/openings.svg",
+      "licence": "Project original artwork (GPL-3.0-or-later)"
+    },
+    {
+      "path": "web/assets/icons/palette.svg",
+      "kind": "artwork-icons",
+      "bytes": 550,
+      "sha256": "c31068a5a38de2f2db46e9c4ebb5dd038977a6da12219efcb8ad37e5ea1d0080",
+      "source": "agents/frontend/artifacts/chess-trainer-design/assets/icons/palette.svg",
+      "licence": "Project original artwork (GPL-3.0-or-later)"
+    },
+    {
+      "path": "web/assets/icons/play.svg",
+      "kind": "artwork-icons",
+      "bytes": 181,
+      "sha256": "955d3f5b349249bcfdb4ea7b539aa1538f195df57f2d3049e99a8b024921939f",
+      "source": "agents/frontend/artifacts/chess-trainer-design/assets/icons/play.svg",
+      "licence": "Project original artwork (GPL-3.0-or-later)"
+    },
+    {
+      "path": "web/assets/icons/plus.svg",
+      "kind": "artwork-icons",
+      "bytes": 366,
+      "sha256": "6a520ea0ce83888381d4466414402b90e2b7d84f3dc85234119ae56e448671e9",
+      "source": "agents/frontend/artifacts/chess-trainer-design/assets/icons/plus.svg",
+      "licence": "Project original artwork (GPL-3.0-or-later)"
+    },
+    {
+      "path": "web/assets/icons/puzzle.svg",
+      "kind": "artwork-icons",
+      "bytes": 351,
+      "sha256": "88f89b45b272a06c7cdeeb758a9b59f76ca5ae47260accbd61b6a8b74047b573",
+      "source": "agents/frontend/artifacts/chess-trainer-design/assets/icons/puzzle.svg",
+      "licence": "Project original artwork (GPL-3.0-or-later)"
+    },
+    {
+      "path": "web/assets/icons/refresh.svg",
+      "kind": "artwork-icons",
+      "bytes": 460,
+      "sha256": "1cc569918073025cefe93612b6cec824673dfba5f7b28f709defe5dce800e1dd",
+      "source": "agents/frontend/artifacts/chess-trainer-design/assets/icons/refresh.svg",
+      "licence": "Project original artwork (GPL-3.0-or-later)"
+    },
+    {
+      "path": "web/assets/icons/search.svg",
+      "kind": "artwork-icons",
+      "bytes": 339,
+      "sha256": "2d476e6e00fd064b8342347eaae732032850f6e164c42d3437811b276f63eb5d",
+      "source": "agents/frontend/artifacts/chess-trainer-design/assets/icons/search.svg",
+      "licence": "Project original artwork (GPL-3.0-or-later)"
+    },
+    {
+      "path": "web/assets/icons/settings.svg",
+      "kind": "artwork-icons",
+      "bytes": 778,
+      "sha256": "356514a99f32ab587e6b05a4767e6f769e8f2818d61a027a91ce16d21ad65362",
+      "source": "agents/frontend/artifacts/chess-trainer-design/assets/icons/settings.svg",
+      "licence": "Project original artwork (GPL-3.0-or-later)"
+    },
+    {
+      "path": "web/assets/icons/share.svg",
+      "kind": "artwork-icons",
+      "bytes": 503,
+      "sha256": "49ad972c1aedd238aae5cd7444592bc26ab26661841b8afbd38f7b3b64edbc77",
+      "source": "agents/frontend/artifacts/chess-trainer-design/assets/icons/share.svg",
+      "licence": "Project original artwork (GPL-3.0-or-later)"
+    },
+    {
+      "path": "web/assets/icons/sparkle.svg",
+      "kind": "artwork-icons",
+      "bytes": 308,
+      "sha256": "db6ef3f08fb5c8122648e6222ee77aa94a0492f55d3285fd02327b0f270fddd7",
+      "source": "agents/frontend/artifacts/chess-trainer-design/assets/icons/sparkle.svg",
+      "licence": "Project original artwork (GPL-3.0-or-later)"
+    },
+    {
+      "path": "web/assets/icons/star.svg",
+      "kind": "artwork-icons",
+      "bytes": 240,
+      "sha256": "e7b501271d8695ca80be63aef85db6d05314afc95e6e79d87608a9c005490d9e",
+      "source": "agents/frontend/artifacts/chess-trainer-design/assets/icons/star.svg",
+      "licence": "Project original artwork (GPL-3.0-or-later)"
+    },
+    {
+      "path": "web/assets/icons/sun.svg",
+      "kind": "artwork-icons",
+      "bytes": 1199,
+      "sha256": "a484b8d9b9d4d068cd445a38e84b6cd938826c60eed79adbcadd7887c0d45595",
+      "source": "agents/frontend/artifacts/chess-trainer-design/assets/icons/sun.svg",
+      "licence": "Project original artwork (GPL-3.0-or-later)"
+    },
+    {
+      "path": "web/assets/icons/target.svg",
+      "kind": "artwork-icons",
+      "bytes": 347,
+      "sha256": "b2197153a2d3c6652da96ab50d6c7de1b86eea9d58f879444ca16578d7093fb5",
+      "source": "agents/frontend/artifacts/chess-trainer-design/assets/icons/target.svg",
+      "licence": "Project original artwork (GPL-3.0-or-later)"
+    },
+    {
+      "path": "web/assets/icons/toolbox.svg",
+      "kind": "artwork-icons",
+      "bytes": 471,
+      "sha256": "db7b0d4e3312b792cba34a089d76aa61963c8a81760bc7995eb1d73614caf7d3",
+      "source": "agents/frontend/artifacts/chess-trainer-design/assets/icons/toolbox.svg",
+      "licence": "Project original artwork (GPL-3.0-or-later)"
+    },
+    {
+      "path": "web/assets/icons/trash.svg",
+      "kind": "artwork-icons",
+      "bytes": 513,
+      "sha256": "c451164c49aec5f57b08352b1f665afefb9da29ad7a3b36c18f1d3643b5e807f",
+      "source": "agents/frontend/artifacts/chess-trainer-design/assets/icons/trash.svg",
+      "licence": "Project original artwork (GPL-3.0-or-later)"
+    },
+    {
+      "path": "web/assets/icons/undo.svg",
+      "kind": "artwork-icons",
+      "bytes": 427,
+      "sha256": "1cb6c3be8046a1cb0f1639763e350b45077baa132d3d7b4e8eb92e1eec06641d",
+      "source": "agents/frontend/artifacts/chess-trainer-design/assets/icons/undo.svg",
+      "licence": "Project original artwork (GPL-3.0-or-later)"
+    },
+    {
+      "path": "web/assets/icons/upload.svg",
+      "kind": "artwork-icons",
+      "bytes": 504,
+      "sha256": "dc80bca022b24f266e75e4e6cc5a0cb26fbc8d6d90670ff4cfb31fbca3e04d38",
+      "source": "agents/frontend/artifacts/chess-trainer-design/assets/icons/upload.svg",
+      "licence": "Project original artwork (GPL-3.0-or-later)"
+    },
+    {
+      "path": "web/assets/icons/user.svg",
+      "kind": "artwork-icons",
+      "bytes": 368,
+      "sha256": "758fcb76535f03868596f6a90c5e7b771580e81d90bcd09ed00391b55b8a10fe",
+      "source": "agents/frontend/artifacts/chess-trainer-design/assets/icons/user.svg",
+      "licence": "Project original artwork (GPL-3.0-or-later)"
+    },
+    {
+      "path": "web/assets/icons/volume.svg",
+      "kind": "artwork-icons",
+      "bytes": 557,
+      "sha256": "b65e6bd8c31efc5ac913947d91925e47a2f0e1d3301ee111ad0deaf878a3c82c",
+      "source": "agents/frontend/artifacts/chess-trainer-design/assets/icons/volume.svg",
+      "licence": "Project original artwork (GPL-3.0-or-later)"
+    },
+    {
+      "path": "web/assets/icons/x.svg",
+      "kind": "artwork-icons",
+      "bytes": 367,
+      "sha256": "9cbfb93b6ffbb4f9dbe7c972a6ee987eec7a4202003f56e583341caceca55ea6",
+      "source": "agents/frontend/artifacts/chess-trainer-design/assets/icons/x.svg",
+      "licence": "Project original artwork (GPL-3.0-or-later)"
+    },
+    {
+      "path": "web/assets/brand/app-icon-512.png",
+      "kind": "artwork-brand",
+      "bytes": 11257,
+      "sha256": "7784ebf8fe9b2898b92956706aa70250fdac0d2a5e2235558c12974a1ef9dada",
+      "source": "agents/frontend/artifacts/chess-trainer-design/assets/brand/app-icon-512.png",
+      "licence": "Project original artwork (GPL-3.0-or-later)"
+    },
+    {
+      "path": "web/assets/brand/app-icon.svg",
+      "kind": "artwork-brand",
+      "bytes": 645,
+      "sha256": "09640478c0188d496f09b333a4a9e7771044da605c44aa728bb6b8b453fa0c73",
+      "source": "agents/frontend/artifacts/chess-trainer-design/assets/brand/app-icon.svg",
+      "licence": "Project original artwork (GPL-3.0-or-later)"
+    },
+    {
+      "path": "web/assets/brand/tempo-logo-dark.svg",
+      "kind": "artwork-brand",
+      "bytes": 849,
+      "sha256": "53585247ec177fef1b387c49e773e6466299b2388f10e07aa5216e68c3694350",
+      "source": "agents/frontend/artifacts/chess-trainer-design/assets/brand/tempo-logo-dark.svg",
+      "licence": "Project original artwork (GPL-3.0-or-later)"
+    },
+    {
+      "path": "web/assets/brand/tempo-logo-light.svg",
+      "kind": "artwork-brand",
+      "bytes": 849,
+      "sha256": "c71a1d21f27b9c4335a108fa0b6d4edb17882cb0879fbc354eaa191622deab84",
+      "source": "agents/frontend/artifacts/chess-trainer-design/assets/brand/tempo-logo-light.svg",
+      "licence": "Project original artwork (GPL-3.0-or-later)"
+    },
+    {
+      "path": "web/assets/brand/tempo-mark-mono-dark.svg",
+      "kind": "artwork-brand",
+      "bytes": 561,
+      "sha256": "13425b1cd25e45768d29fd8bd6075aaf13a34d4c9b7d9c1acc57b10c88a03c38",
+      "source": "agents/frontend/artifacts/chess-trainer-design/assets/brand/tempo-mark-mono-dark.svg",
+      "licence": "Project original artwork (GPL-3.0-or-later)"
+    },
+    {
+      "path": "web/assets/brand/tempo-mark-mono-light.svg",
+      "kind": "artwork-brand",
+      "bytes": 561,
+      "sha256": "2290fa66dd94cf6f4c7cb5a272c88cf5106affab9d44ae0b0781cd7afeb61474",
+      "source": "agents/frontend/artifacts/chess-trainer-design/assets/brand/tempo-mark-mono-light.svg",
+      "licence": "Project original artwork (GPL-3.0-or-later)"
+    },
+    {
+      "path": "web/assets/brand/tempo-mark.svg",
+      "kind": "artwork-brand",
+      "bytes": 561,
+      "sha256": "aee8b1552d0dbc05b843f6b3ef9f11d52676ac05b7719042ebda7e63d7652180",
+      "source": "agents/frontend/artifacts/chess-trainer-design/assets/brand/tempo-mark.svg",
+      "licence": "Project original artwork (GPL-3.0-or-later)"
+    },
+    {
+      "path": "web/assets/board-themes/board-contour.png",
+      "kind": "artwork-board-themes",
+      "bytes": 2134,
+      "sha256": "16346cb3fac76e08c8c69ea6be995bf1aaecd9542173d2669383eb206d683212",
+      "source": "agents/frontend/artifacts/chess-trainer-design/assets/board-themes/board-contour.png",
+      "licence": "Project original artwork (GPL-3.0-or-later)"
+    },
+    {
+      "path": "web/assets/board-themes/board-contour.svg",
+      "kind": "artwork-board-themes",
+      "bytes": 4436,
+      "sha256": "294a3bb7e759290743ccc4d5826db6963d1bd32b10155566ba49b8201de57038",
+      "source": "agents/frontend/artifacts/chess-trainer-design/assets/board-themes/board-contour.svg",
+      "licence": "Project original artwork (GPL-3.0-or-later)"
+    },
+    {
+      "path": "web/assets/board-themes/board-linen.png",
+      "kind": "artwork-board-themes",
+      "bytes": 2145,
+      "sha256": "40e6f78c8c4b632536c8d21845657783413733f4299880d6b7283c0234576b0d",
+      "source": "agents/frontend/artifacts/chess-trainer-design/assets/board-themes/board-linen.png",
+      "licence": "Project original artwork (GPL-3.0-or-later)"
+    },
+    {
+      "path": "web/assets/board-themes/board-linen.svg",
+      "kind": "artwork-board-themes",
+      "bytes": 4434,
+      "sha256": "5a82d16b543798b13be71deabed9c1eeff67a2126b5e75a509f6165617b9a4ff",
+      "source": "agents/frontend/artifacts/chess-trainer-design/assets/board-themes/board-linen.svg",
+      "licence": "Project original artwork (GPL-3.0-or-later)"
+    },
+    {
+      "path": "web/assets/board-themes/board-midnight.png",
+      "kind": "artwork-board-themes",
+      "bytes": 2140,
+      "sha256": "4f87816552f30007fca51e064dd036ab712284f157f3e3fd604ab2fe0e0f2a38",
+      "source": "agents/frontend/artifacts/chess-trainer-design/assets/board-themes/board-midnight.png",
+      "licence": "Project original artwork (GPL-3.0-or-later)"
+    },
+    {
+      "path": "web/assets/board-themes/board-midnight.svg",
+      "kind": "artwork-board-themes",
+      "bytes": 4437,
+      "sha256": "4446b53b6fba24412de9ede46c9cdaa146c5f44ba7a609059535f6a340bbf251",
+      "source": "agents/frontend/artifacts/chess-trainer-design/assets/board-themes/board-midnight.svg",
+      "licence": "Project original artwork (GPL-3.0-or-later)"
+    },
+    {
+      "path": "web/assets/board-themes/board-tidal.png",
+      "kind": "artwork-board-themes",
+      "bytes": 2146,
+      "sha256": "c0505e77e258d00b4b1649adc5487001368151eea2baced20630a2abefb01fbb",
+      "source": "agents/frontend/artifacts/chess-trainer-design/assets/board-themes/board-tidal.png",
+      "licence": "Project original artwork (GPL-3.0-or-later)"
+    },
+    {
+      "path": "web/assets/board-themes/board-tidal.svg",
+      "kind": "artwork-board-themes",
+      "bytes": 4434,
+      "sha256": "10b06d1d6f5ee8c5039ce89937c0859fba61bd1da3fe5e9af85578a21feade93",
+      "source": "agents/frontend/artifacts/chess-trainer-design/assets/board-themes/board-tidal.svg",
+      "licence": "Project original artwork (GPL-3.0-or-later)"
+    },
+    {
+      "path": "web/assets/3d/board.glb",
+      "kind": "model-3d",
+      "bytes": 2568,
+      "sha256": "cc5b16a60c619216dedc016ac1ef4d02e716104c411cf196e3aed9bfa14b6a14",
+      "source": "agents/frontend/artifacts/chess-trainer-design/assets/board-3d/board.glb",
+      "licence": "Project original 3D model (GPL-3.0-or-later)"
+    },
+    {
+      "path": "web/assets/3d/pieces/bishop.glb",
+      "kind": "model-3d",
+      "bytes": 146168,
+      "sha256": "1ff09e7ccb2e62001749d44cbd58fe2546e5e8aa7bc4baab0563e4e6915896ae",
+      "source": "agents/frontend/artifacts/chess-trainer-design/assets/pieces-3d/bishop.glb",
+      "licence": "Project original 3D model (GPL-3.0-or-later)"
+    },
+    {
+      "path": "web/assets/3d/pieces/build-report.json",
+      "kind": "model-3d",
+      "bytes": 6080,
+      "sha256": "4b3aba8988d9a2ac96b1d4d2ebe119a52a4292abe830b8f8201ca1e56293fe94",
+      "source": "agents/frontend/artifacts/chess-trainer-design/assets/pieces-3d/build-report.json",
+      "licence": "Project original 3D model (GPL-3.0-or-later)"
+    },
+    {
+      "path": "web/assets/3d/pieces/king.glb",
+      "kind": "model-3d",
+      "bytes": 137028,
+      "sha256": "d8541b0bd75d5e31c84655e78da138332081ab7ef6cb7e780a7569ac082f98ff",
+      "source": "agents/frontend/artifacts/chess-trainer-design/assets/pieces-3d/king.glb",
+      "licence": "Project original 3D model (GPL-3.0-or-later)"
+    },
+    {
+      "path": "web/assets/3d/pieces/knight.glb",
+      "kind": "model-3d",
+      "bytes": 26952,
+      "sha256": "b99f1ea5e82614d3b834cd40ec5df366ef39241aa5087f3d587fc2129b862ddd",
+      "source": "agents/frontend/artifacts/chess-trainer-design/assets/pieces-3d/knight.glb",
+      "licence": "Project original 3D model (GPL-3.0-or-later)"
+    },
+    {
+      "path": "web/assets/3d/pieces/pawn.glb",
+      "kind": "model-3d",
+      "bytes": 130512,
+      "sha256": "0e808964be24010055b081b677bed27a7f121f37a003e5f62f5b3759193d4082",
+      "source": "agents/frontend/artifacts/chess-trainer-design/assets/pieces-3d/pawn.glb",
+      "licence": "Project original 3D model (GPL-3.0-or-later)"
+    },
+    {
+      "path": "web/assets/3d/pieces/queen.glb",
+      "kind": "model-3d",
+      "bytes": 139636,
+      "sha256": "85fe6c62997232eb5750e74ad50ccbd7ae971ee02146d0dc9f5335e1ee5c0e9b",
+      "source": "agents/frontend/artifacts/chess-trainer-design/assets/pieces-3d/queen.glb",
+      "licence": "Project original 3D model (GPL-3.0-or-later)"
+    },
+    {
+      "path": "web/assets/3d/pieces/rook.glb",
+      "kind": "model-3d",
+      "bytes": 117600,
+      "sha256": "640dd5904e7c40fb3e5ae9f8e56fd2842960c113216441f244dedd49c9c0a59a",
+      "source": "agents/frontend/artifacts/chess-trainer-design/assets/pieces-3d/rook.glb",
+      "licence": "Project original 3D model (GPL-3.0-or-later)"
+    },
+    {
+      "path": "web/fonts/Inter-latin.woff2",
+      "kind": "font",
+      "bytes": 48368,
+      "sha256": "7607354f1c7c3affaa83d5efbc70b35528d5f4a9d2976f5537c21a5ffc9caa90",
+      "source": "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700",
+      "licence": "SIL Open Font License 1.1"
+    },
+    {
+      "path": "web/fonts/Montserrat-latin.woff2",
+      "kind": "font",
+      "bytes": 37956,
+      "sha256": "06b16db7a969135d48d38c49183be7fb88d4452e2a3011957c7851941f4e4879",
+      "source": "https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800",
+      "licence": "SIL Open Font License 1.1"
+    },
+    {
+      "path": "web/fonts/Merriweather-latin.woff2",
+      "kind": "font",
+      "bytes": 97548,
+      "sha256": "4fbe8dd9c23b1fd62a988bb8a69b8e692d810f773d9ef6ebca2ba2760c7b11ee",
+      "source": "https://fonts.googleapis.com/css2?family=Merriweather:wght@700;900",
+      "licence": "SIL Open Font License 1.1"
+    },
+    {
+      "path": "web/fonts/JetBrainsMono-latin.woff2",
+      "kind": "font",
+      "bytes": 31432,
+      "sha256": "83c005d49d8a6a50474c73a5a36ac0468076e9c4a29da7bdb14995d80560a5be",
+      "source": "https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500",
+      "licence": "SIL Open Font License 1.1"
+    },
+    {
+      "path": "web/fonts/licenses/Inter-OFL.txt",
+      "kind": "font-licence",
+      "bytes": 4377,
+      "sha256": "5b9321a4298cfeb6b34354164a1c3afc3db114569984c502b9b35d988fd58c57",
+      "source": "google/fonts main ofl OFL.txt",
+      "licence": "SIL Open Font License 1.1"
+    },
+    {
+      "path": "web/fonts/licenses/JetBrainsMono-OFL.txt",
+      "kind": "font-licence",
+      "bytes": 4399,
+      "sha256": "b2fe5e8987594e9ffd1d2ca52a2f5d73eb8335243893c5d6254b5ad69269591d",
+      "source": "google/fonts main ofl OFL.txt",
+      "licence": "SIL Open Font License 1.1"
+    },
+    {
+      "path": "web/fonts/licenses/Merriweather-OFL.txt",
+      "kind": "font-licence",
+      "bytes": 4438,
+      "sha256": "715bd349bfa6116f99e351e1548321dcfa25b91df65502d22ca8d624557697d2",
+      "source": "google/fonts main ofl OFL.txt",
+      "licence": "SIL Open Font License 1.1"
+    },
+    {
+      "path": "web/fonts/licenses/Montserrat-OFL.txt",
+      "kind": "font-licence",
+      "bytes": 4400,
+      "sha256": "8b7141c03fa4f8d44e6345d5d4931709290f0f67875e452e95ac1fd3a027802e",
+      "source": "google/fonts main ofl OFL.txt",
+      "licence": "SIL Open Font License 1.1"
+    },
+    {
+      "path": "web/vendor/chess.js/chess.js",
+      "kind": "vendor",
+      "bytes": 107052,
+      "sha256": "76c7c34f0e2e9ab076521a5d6fe786a9cce537bb1b6f29d32a9c9970b5b232d2",
+      "source": "npm:chess.js@1.4.0 dist/esm/chess.js",
+      "licence": "BSD-2-Clause"
+    },
+    {
+      "path": "web/vendor/chess.js/LICENSE",
+      "kind": "vendor",
+      "bytes": 1315,
+      "sha256": "0b3a3c2b4432a26bb18f9d06f5bba4de015bcc980306b7db28b06025495e2186",
+      "source": "npm:chess.js@1.4.0 LICENSE",
+      "licence": "BSD-2-Clause"
+    },
+    {
+      "path": "web/vendor/chess.js/README.md",
+      "kind": "vendor",
+      "bytes": 26932,
+      "sha256": "4566d2e4e2cf5261ceb9aab98cb65b7528956e98480d000e40aa1e526d7bfe83",
+      "source": "npm:chess.js@1.4.0 README.md",
+      "licence": "BSD-2-Clause"
+    },
+    {
+      "path": "web/vendor/three/three.module.js",
+      "kind": "vendor",
+      "bytes": 675006,
+      "sha256": "39285d39d35cc2200d6f702a4ecdd72289ee905fdc47efee823b3b254221e25d",
+      "source": "npm:three@0.188.0 build/three.module.js",
+      "licence": "MIT"
+    },
+    {
+      "path": "web/vendor/three/three.core.js",
+      "kind": "vendor",
+      "bytes": 1500994,
+      "sha256": "d1b39908842386771ba74ea324af1e0e9778f9c3667a95fb2e4bef07038519a7",
+      "source": "npm:three@0.188.0 build/three.core.js",
+      "licence": "MIT"
+    },
+    {
+      "path": "web/vendor/three/addons/loaders/GLTFLoader.js",
+      "kind": "vendor",
+      "bytes": 119952,
+      "sha256": "717f702725ebd3b22b5af22f89695b6389b4e0d9c8b5c30ac2a1031f1ed4a671",
+      "source": "npm:three@0.188.0 examples/jsm/loaders/GLTFLoader.js",
+      "licence": "MIT"
+    },
+    {
+      "path": "web/vendor/three/addons/utils/BufferGeometryUtils.js",
+      "kind": "vendor",
+      "bytes": 41512,
+      "sha256": "fd5a27dce7880979e264b79395d35f123a86835a9ef5b90dc5b4db697abc40c6",
+      "source": "npm:three@0.188.0 examples/jsm/utils/BufferGeometryUtils.js",
+      "licence": "MIT"
+    },
+    {
+      "path": "web/vendor/three/addons/utils/SkeletonUtils.js",
+      "kind": "vendor",
+      "bytes": 11535,
+      "sha256": "b1632a703206c3d830de9fcbe515696770d04b71a15ee6b50afa6d2c3298c86f",
+      "source": "npm:three@0.188.0 examples/jsm/utils/SkeletonUtils.js",
+      "licence": "MIT"
+    },
+    {
+      "path": "web/vendor/three/LICENSE",
+      "kind": "vendor",
+      "bytes": 1081,
+      "sha256": "8b378ebe60e2fe500158cb0ac71cb5e8b7d92953c2abcc63a0eb90499653b5bc",
+      "source": "npm:three@0.188.0 LICENSE",
+      "licence": "MIT"
+    },
+    {
+      "path": "scripts/visual/vendor/axe.min.js",
+      "kind": "vendor-harness",
+      "bytes": 553290,
+      "sha256": "b511cd9dec01c76f4b2ad1723b66b6db37d4c2eb4ed199076e1829d9ee7b75e3",
+      "source": "npm:axe-core@4.10.2 axe.min.js",
+      "licence": "MPL-2.0"
+    },
+    {
+      "path": "scripts/visual/vendor/axe-core-LICENSE.txt",
+      "kind": "vendor-harness",
+      "bytes": 15921,
+      "sha256": "af175b9d96ee93c21a036152e1b905b0b95304d4ae8c2c921c7609100ba8df7e",
+      "source": "npm:axe-core@4.10.2 LICENSE",
+      "licence": "MPL-2.0"
+    },
+    {
+      "path": "scripts/visual/vendor/axe-core-LICENSE-3RD-PARTY.txt",
+      "kind": "vendor-harness",
+      "bytes": 3766,
+      "sha256": "4f8563870d0fca38bbc3e00b6f670cb7fa9f380ba9f26a7f7d1184a6b18b1653",
+      "source": "npm:axe-core@4.10.2 LICENSE-3RD-PARTY.txt",
+      "licence": "MPL-2.0"
+    },
+    {
+      "path": "web/vendor/chess.js/VERSION",
+      "kind": "vendor-marker",
+      "bytes": 30,
+      "sha256": "4b0b026486be5034cef8d17616e2f391f314b5b397ee358be29d1340aae55e3f",
+      "source": "npm:chess.js@1.4.0",
+      "licence": "BSD-2-Clause"
+    },
+    {
+      "path": "web/vendor/three/VERSION",
+      "kind": "vendor-marker",
+      "bytes": 49,
+      "sha256": "de7e754ce4020c995540d8a0939529a112c530f4b3662dd4193d0d8f7ddcf394",
+      "source": "npm:three@0.188.0",
+      "licence": "MIT"
+    }
+  ],
+  "verification": {
+    "date": "2026-12-30",
+    "manifest_entries": 115,
+    "manifest_missing_or_mismatched": 0,
+    "checked": [
+      "web/assets/manifest.json entries",
+      "assets array sha256/bytes",
+      "3D build-report hashes",
+      "font + OFL licence hashes",
+      "vendored library + licence hashes",
+      "data/manifest.json"
+    ],
+    "note": "Run node --test web/test/assets.test.mjs to re-verify every hash in this file against the tree."
+  }
+}

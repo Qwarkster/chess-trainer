@@ -29,6 +29,59 @@ test('asset provenance manifest verifies every copied file', () => {
   }
 });
 
+test('assets/provenance.json consolidates and verifies every provenance record', () => {
+  assert.ok(exists('assets/provenance.json'));
+  const prov = JSON.parse(read('assets/provenance.json'));
+  assert.equal(prov.schema, 'tempo.provenance.v1');
+  assert.equal(prov.app_licence, 'GPL-3.0-or-later');
+  assert.equal(prov.verification.manifest_missing_or_mismatched, 0);
+  const manifest = JSON.parse(read('web/assets/manifest.json'));
+  assert.equal(prov.assets.length, manifest.entries.length);
+  const byPath = new Map(prov.assets.map((e) => [e.path, e]));
+  for (const e of manifest.entries) {
+    const pe = byPath.get(e.path);
+    assert.ok(pe, `provenance missing ${e.path}`);
+    assert.equal(pe.sha256, e.sha256, `provenance sha drift ${e.path}`);
+    assert.equal(pe.bytes, e.bytes, `provenance size drift ${e.path}`);
+    assert.equal(pe.licence, e.licence, `provenance licence drift ${e.path}`);
+  }
+  for (const e of prov.assets) {
+    assert.equal(sha256(e.path), e.sha256, `provenance sha ${e.path}`);
+    assert.equal(fs.statSync(path.join(ROOT, e.path)).size, e.bytes, `provenance size ${e.path}`);
+  }
+  const app = prov.records.application;
+  assert.equal(sha256(app.licence_path), app.licence_sha256);
+  assert.equal(sha256(app.notice_path), app.notice_sha256);
+  assert.ok(read(app.notice_path).includes('assets/provenance.json'));
+  const man = prov.records.asset_manifest;
+  assert.equal(sha256(man.path), man.sha256);
+  assert.equal(man.entries, manifest.entries.length);
+  const build = prov.records.models_3d;
+  assert.equal(sha256(build.build_report_path), build.build_report_sha256);
+  assert.equal(build.pieces && Object.keys(build.pieces).length, 6);
+  for (const name of ['pawn', 'rook', 'knight', 'bishop', 'queen', 'king']) {
+    assert.equal(sha256(build.pieces[name].path), build.pieces[name].sha256, `3D ${name}`);
+  }
+  assert.equal(sha256(build.board.path), build.board.sha256);
+  assert.equal(build.totals.all_ok, true);
+  for (const f of prov.records.fonts) {
+    assert.equal(sha256(f.path), f.sha256, f.family);
+    assert.equal(sha256(f.licence_path), f.licence_sha256, `${f.family} licence`);
+    assert.match(read(f.licence_path), /SIL Open Font License/i);
+  }
+  for (const v of prov.records.vendored) {
+    assert.equal(sha256(v.path), v.sha256, v.component);
+    for (const [k, val] of Object.entries(v)) {
+      if (k.endsWith('_path') && k !== 'path') {
+        const hk = `${k.slice(0, -5)}_sha256`;
+        if (v[hk]) assert.equal(sha256(val), v[hk], `${v.component} ${k}`);
+      }
+    }
+  }
+  assert.equal(sha256(prov.records.data.manifest_path), prov.records.data.manifest_sha256);
+  assert.deepEqual(Object.keys(prov.records.data.datasets).sort(), ['openings', 'puzzles']);
+});
+
 test('original artwork, boards, 3D models and fonts are present', () => {
   const pieces = fs.readdirSync(path.join(ROOT, 'web/assets/pieces/2d')).filter((f) => f.endsWith('.svg'));
   assert.equal(pieces.length, 12);

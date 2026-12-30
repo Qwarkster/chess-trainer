@@ -4567,7 +4567,8 @@ kbd {
   gap: 14px;
   align-items: start;
 }
-.w2-about-grid .w2-about-card:first-child {
+.w2-about-grid .w2-about-card:first-child,
+.w2-about-grid .w2-about-card:last-child {
   grid-column: 1 / -1;
 }
 .w2-source-list {
@@ -4944,5 +4945,42 @@ kbd {
   .w2-move-btn.is-selected {
     background: Highlight;
     color: HighlightText;
+  }
+  kbd,
+  .hud-chip,
+  .hud-btn,
+  .shortcut-table kbd,
+  .w2-source-list li {
+    border: 1px solid CanvasText;
+  }
+  .w2-about-card a,
+  .card-note a,
+  .w2-source-list a {
+    color: LinkText;
+  }
+}
+
+/* Compact phones (<= 359 px): keep 320 px layouts overflow-free. */
+@media (max-width: 359px) {
+  .w2-dash-starters,
+  .w2-count-grid,
+  .w2-tile-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .mobile-tab-label {
+    font-size: 10px;
+  }
+  .shortcut-table th {
+    width: 46%;
+  }
+  .w2-about-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .w2-source-list li {
+    align-items: flex-start;
+  }
+  .w2-actions-row .btn,
+  .settings-row--buttons .btn {
+    flex: 1 1 100%;
   }
 }

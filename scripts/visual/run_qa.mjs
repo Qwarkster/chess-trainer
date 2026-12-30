@@ -171,6 +171,7 @@ async function startServer(port) {
 const VIEWPORTS = {
   desktop: { width: 1600, height: 1000 },
   mobile: { width: 390, height: 844 },
+  compact: { width: 320, height: 568 },
 };
 
 const STATES = [
@@ -257,6 +258,57 @@ const STATES = [
   { id: 'about-dark', viewport: 'desktop', theme: 'dark', route: '#/about', query: 'mock=1&latency=0', axe: true, screen: 'about' },
   { id: 'about-light', viewport: 'desktop', theme: 'light', route: '#/about', query: 'mock=1&latency=0', axe: true, screen: 'about' },
   { id: 'about-mobile', viewport: 'mobile', theme: 'dark', route: '#/about', query: 'mock=1&latency=0', axe: true, mobile: true, screen: 'about' },
+
+  // Compact phone (320x568): every screen in dark and light.
+  { id: 'dashboard-compact-dark', viewport: 'compact', theme: 'dark', route: '#/', query: 'mock=1&latency=0', axe: true, mobile: true, screen: 'dashboard' },
+  { id: 'dashboard-compact-light', viewport: 'compact', theme: 'light', route: '#/', query: 'mock=1&latency=0', axe: true, mobile: true, screen: 'dashboard' },
+  { id: 'play-compact-dark', viewport: 'compact', theme: 'dark', route: '#/play', query: 'mock=1&demo=1&latency=0', axe: true, mobile: true },
+  { id: 'play-compact-light', viewport: 'compact', theme: 'light', route: '#/play', query: 'mock=1&demo=1&latency=0', axe: true, mobile: true },
+  { id: 'analysis-compact-dark', viewport: 'compact', theme: 'dark', route: '#/analyze/demo-italian', query: 'mock=1&latency=0', axe: true, mobile: true, screen: 'analyze' },
+  { id: 'analysis-compact-light', viewport: 'compact', theme: 'light', route: '#/analyze/demo-italian', query: 'mock=1&latency=0', axe: true, mobile: true, screen: 'analyze' },
+  { id: 'puzzle-compact-dark', viewport: 'compact', theme: 'dark', route: '#/puzzles', query: 'mock=1&latency=0', axe: true, mobile: true, screen: 'puzzles' },
+  { id: 'puzzle-compact-light', viewport: 'compact', theme: 'light', route: '#/puzzles', query: 'mock=1&latency=0', axe: true, mobile: true, screen: 'puzzles' },
+  { id: 'openings-compact-dark', viewport: 'compact', theme: 'dark', route: '#/openings', query: 'mock=1&latency=0', axe: true, mobile: true, screen: 'openings' },
+  { id: 'openings-compact-light', viewport: 'compact', theme: 'light', route: '#/openings', query: 'mock=1&latency=0', axe: true, mobile: true, screen: 'openings' },
+  { id: 'library-compact-dark', viewport: 'compact', theme: 'dark', route: '#/library', query: 'mock=1&latency=0', axe: true, mobile: true, screen: 'library' },
+  { id: 'library-compact-light', viewport: 'compact', theme: 'light', route: '#/library', query: 'mock=1&latency=0', axe: true, mobile: true, screen: 'library' },
+  { id: 'tools-compact-dark', viewport: 'compact', theme: 'dark', route: '#/tools', query: 'mock=1&latency=0', axe: true, mobile: true, screen: 'tools' },
+  { id: 'tools-compact-light', viewport: 'compact', theme: 'light', route: '#/tools', query: 'mock=1&latency=0', axe: true, mobile: true, screen: 'tools' },
+  { id: 'settings-compact-dark', viewport: 'compact', theme: 'dark', route: '#/settings', query: 'mock=1&latency=0', axe: true, mobile: true, screen: 'settings' },
+  { id: 'settings-compact-light', viewport: 'compact', theme: 'light', route: '#/settings', query: 'mock=1&latency=0', axe: true, mobile: true, screen: 'settings' },
+  { id: 'about-compact-dark', viewport: 'compact', theme: 'dark', route: '#/about', query: 'mock=1&latency=0', axe: true, mobile: true, screen: 'about' },
+  { id: 'about-compact-light', viewport: 'compact', theme: 'light', route: '#/about', query: 'mock=1&latency=0', axe: true, mobile: true, screen: 'about' },
+
+  // Forced-colors: every screen (desktop) plus key mobile/compact screens.
+  { id: 'dashboard-forced-colors', viewport: 'desktop', theme: 'forced-colors', route: '#/', query: 'mock=1&latency=0', axe: true, forcedColors: true, action: 'forcedColors', screen: 'dashboard' },
+  { id: 'play-forced-colors', viewport: 'desktop', theme: 'forced-colors', route: '#/play', query: 'mock=1&demo=1&latency=0', axe: true, forcedColors: true, action: 'forcedColors' },
+  { id: 'analysis-forced-colors', viewport: 'desktop', theme: 'forced-colors', route: '#/analyze/demo-italian', query: 'mock=1&latency=0', axe: true, forcedColors: true, action: 'forcedColors', screen: 'analyze' },
+  { id: 'puzzle-forced-colors', viewport: 'desktop', theme: 'forced-colors', route: '#/puzzles', query: 'mock=1&latency=0', axe: true, forcedColors: true, action: 'forcedColors', screen: 'puzzles' },
+  { id: 'openings-forced-colors', viewport: 'desktop', theme: 'forced-colors', route: '#/openings', query: 'mock=1&latency=0', axe: true, forcedColors: true, action: 'forcedColors', screen: 'openings' },
+  { id: 'library-forced-colors', viewport: 'desktop', theme: 'forced-colors', route: '#/library', query: 'mock=1&latency=0', axe: true, forcedColors: true, action: 'forcedColors', screen: 'library' },
+  { id: 'tools-forced-colors', viewport: 'desktop', theme: 'forced-colors', route: '#/tools', query: 'mock=1&latency=0', axe: true, forcedColors: true, action: 'forcedColors', screen: 'tools' },
+  { id: 'about-forced-colors', viewport: 'desktop', theme: 'forced-colors', route: '#/about', query: 'mock=1&latency=0', axe: true, forcedColors: true, action: 'forcedColors', screen: 'about' },
+  { id: 'play-mobile-forced-colors', viewport: 'mobile', theme: 'forced-colors', route: '#/play', query: 'mock=1&demo=1&latency=0', axe: true, mobile: true, forcedColors: true, action: 'forcedColors' },
+  { id: 'settings-mobile-forced-colors', viewport: 'mobile', theme: 'forced-colors', route: '#/settings', query: 'mock=1&latency=0', axe: true, mobile: true, forcedColors: true, action: 'forcedColors', screen: 'settings' },
+  { id: 'about-mobile-forced-colors', viewport: 'mobile', theme: 'forced-colors', route: '#/about', query: 'mock=1&latency=0', axe: true, mobile: true, forcedColors: true, action: 'forcedColors', screen: 'about' },
+  { id: 'settings-compact-forced-colors', viewport: 'compact', theme: 'forced-colors', route: '#/settings', query: 'mock=1&latency=0', axe: true, mobile: true, forcedColors: true, action: 'forcedColors', screen: 'settings' },
+
+  // Reduced motion: every screen (desktop) plus mobile play/puzzles.
+  { id: 'dashboard-reduced-motion', viewport: 'desktop', theme: 'dark', route: '#/', query: 'mock=1&latency=0', axe: true, reducedMotion: true, screen: 'dashboard' },
+  { id: 'analysis-reduced-motion', viewport: 'desktop', theme: 'dark', route: '#/analyze/demo-italian', query: 'mock=1&latency=0', axe: true, reducedMotion: true, screen: 'analyze' },
+  { id: 'puzzle-reduced-motion', viewport: 'desktop', theme: 'dark', route: '#/puzzles', query: 'mock=1&latency=0', axe: true, reducedMotion: true, screen: 'puzzles' },
+  { id: 'openings-reduced-motion', viewport: 'desktop', theme: 'dark', route: '#/openings', query: 'mock=1&latency=0', axe: true, reducedMotion: true, screen: 'openings' },
+  { id: 'library-reduced-motion', viewport: 'desktop', theme: 'dark', route: '#/library', query: 'mock=1&latency=0', axe: true, reducedMotion: true, screen: 'library' },
+  { id: 'tools-reduced-motion', viewport: 'desktop', theme: 'dark', route: '#/tools', query: 'mock=1&latency=0', axe: true, reducedMotion: true, screen: 'tools' },
+  { id: 'settings-reduced-motion', viewport: 'desktop', theme: 'dark', route: '#/settings', query: 'mock=1&latency=0', axe: true, reducedMotion: true, screen: 'settings' },
+  { id: 'about-reduced-motion', viewport: 'desktop', theme: 'dark', route: '#/about', query: 'mock=1&latency=0', axe: true, reducedMotion: true, screen: 'about' },
+  { id: 'play-mobile-reduced-motion', viewport: 'mobile', theme: 'dark', route: '#/play', query: 'mock=1&demo=1&latency=0', axe: true, mobile: true, reducedMotion: true },
+  { id: 'puzzle-mobile-reduced-motion', viewport: 'mobile', theme: 'dark', route: '#/puzzles', query: 'mock=1&latency=0', axe: true, mobile: true, reducedMotion: true, screen: 'puzzles' },
+
+  // 3D full 32-piece performance contract (desktop 60 fps, phone/compact >= 30 fps).
+  { id: 'play-3d-full', viewport: 'desktop', theme: 'dark', route: '#/play', query: 'mock=1&view=3d&latency=0', axe: true, action: 'threeD', full32: true },
+  { id: 'play-3d-full-mobile', viewport: 'mobile', theme: 'dark', route: '#/play', query: 'mock=1&view=3d&latency=0', axe: true, mobile: true, action: 'threeD', full32: true },
+  { id: 'play-3d-full-compact', viewport: 'compact', theme: 'dark', route: '#/play', query: 'mock=1&view=3d&latency=0', axe: true, mobile: true, action: 'threeD', full32: true },
 ];
 
 function urlFor(base, state) {
@@ -452,7 +504,7 @@ async function evaluateLayout(page, state, checks) {
         zoomFont: parseFloat(getComputedStyle(document.querySelector('.w2-prompt-title') || document.body).fontSize),
         livePolite: (document.getElementById('live-polite')?.textContent || '').trim(),
         forcedColors: window.matchMedia('(forced-colors: active)').matches,
-        cardBorder: parseFloat(getComputedStyle(document.querySelector('.card') || document.body).borderTopWidth),
+        cardBorder: Math.max(0, ...[...document.querySelectorAll('.card, .w2-card, .board-stack, .app-topbar, .mobile-header, .mobile-tabbar')].slice(0, 12).map((el) => parseFloat(getComputedStyle(el).borderTopWidth || '0') || 0)),
         mainText: (document.querySelector('#main-content')?.innerText || '').slice(0, 500),
       },
     };
@@ -477,7 +529,13 @@ async function evaluateLayout(page, state, checks) {
     }
   } else {
     checks.tabbar66 = Math.abs((layout.tabbarHeight || 0) - 66) <= 1;
-    if (layout.hasBoard) checks.mobileBoard358 = Math.abs((layout.boardWidth || 0) - 358) <= 2;
+    if (layout.hasBoard) {
+      const expectedBoard = state.viewport === 'compact' ? 288 : 358;
+      const boardTolerance = state.forcedColors || state.theme === 'forced-colors' ? 5 : 2;
+      checks.mobileBoard = Math.abs((layout.boardWidth || 0) - expectedBoard) <= boardTolerance;
+      if (state.viewport === 'compact') checks.compactBoard288 = checks.mobileBoard;
+      else checks.mobileBoard358 = checks.mobileBoard;
+    }
     if ((state.route || '').includes('/play')) {
       checks.touchTargets44 = layout.toolbarButtons.length >= 4 && layout.toolbarButtons.every((b) => b.height >= 44 && b.width >= 44);
     } else if (layout.screenClass.includes('screen--play')) {
@@ -492,6 +550,55 @@ async function evaluateLayout(page, state, checks) {
     checks.themeApplied = layout.themeAttr === state.theme;
   }
   return { layout };
+}
+
+async function measure3DPerf(page) {
+  return page.evaluate(async () => {
+    const samples = [];
+    const start = performance.now();
+    let frames = 0;
+    await new Promise((resolve) => {
+      const loop = (ts) => {
+        frames += 1;
+        const st = window.__tempo?.play?.getState?.();
+        if (st?.stats3d) {
+          samples.push({ fps: st.stats3d.fps, drawCalls: st.stats3d.drawCalls, triangles: st.stats3d.triangles, pieces: st.stats3d.pieces });
+        }
+        if (ts - start >= 2200) resolve();
+        else requestAnimationFrame(loop);
+      };
+      requestAnimationFrame(loop);
+    });
+    const elapsed = performance.now() - start;
+    const st = window.__tempo?.play?.getState?.();
+    let renderer = null;
+    let canvas = null;
+    try {
+      const el = document.querySelector('.board3d-canvas');
+      canvas = el ? { width: el.width, height: el.height } : null;
+      const gl = el?.getContext('webgl2');
+      if (gl) {
+        const ext = gl.getExtension('WEBGL_debug_renderer_info');
+        renderer = ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER);
+      }
+    } catch {
+      /* ignore renderer probe errors */
+    }
+    const fpsValues = samples.map((x) => x.fps).filter((n) => Number.isFinite(n) && n > 0);
+    return {
+      measuredFps: Math.round((frames * 1000) / elapsed),
+      reportedFps: st?.stats3d?.fps ?? null,
+      minWindowFps: fpsValues.length ? Math.min(...fpsValues) : null,
+      maxWindowFps: fpsValues.length ? Math.max(...fpsValues) : null,
+      drawCalls: st?.stats3d?.drawCalls ?? null,
+      triangles: st?.stats3d?.triangles ?? null,
+      pieces: st?.stats3d?.pieces ?? null,
+      renderer,
+      devicePixelRatio: window.devicePixelRatio,
+      hardwareConcurrency: navigator.hardwareConcurrency ?? null,
+      canvas,
+    };
+  });
 }
 
 async function captureState(browser, base, state) {
@@ -529,9 +636,9 @@ async function captureState(browser, base, state) {
       }, null, { timeout: 20000 });
       await page.waitForFunction(() => {
         const st = window.__tempo?.play?.getState?.();
-        return st && st.stats3d && st.stats3d.drawCalls > 0;
-      }, null, { timeout: 8000 }).catch(() => {});
-      await page.waitForTimeout(1400);
+        return st && st.stats3d && st.stats3d.drawCalls > 0 && st.stats3d.fps > 0;
+      }, null, { timeout: 20000 }).catch(() => {});
+      await page.waitForTimeout(state.full32 ? 2600 : 1500);
     } else if (state.action === 'threeDFallback') {
       await page.waitForFunction(() => window.__tempo?.play?.getState?.().view === '3d', null, { timeout: 20000 });
       await page.waitForTimeout(700);
@@ -620,22 +727,43 @@ async function captureState(browser, base, state) {
     }
     if (state.action === 'threeD') {
       const stats = layout.play?.stats3d;
+      const perf = await measure3DPerf(page);
+      const fps = perf.measuredFps;
+      const drawCalls = perf.drawCalls ?? stats?.drawCalls ?? null;
+      const pieces = perf.pieces ?? stats?.pieces ?? null;
+      const targetFps = state.viewport === 'desktop' ? 60 : 30;
       result.checks.view3d = layout.play?.view === '3d';
       result.checks.hudVisible = await page.locator('.board3d-hud').isVisible().catch(() => false);
       result.checks.budgetCardVisible = await page.locator('.budget-card').isVisible().catch(() => false);
       result.checks.cameraPresets = await page.locator('.hud-btn').count();
-      result.checks.drawCallsWithinBudget = Boolean(stats && stats.drawCalls > 0 && stats.drawCalls <= 48);
-      result.checks.fps = stats?.fps ?? 0;
-      result.checks.fpsPositive = Boolean(stats && stats.fps > 0);
-      result.checks.fpsTarget = 30;
+      result.checks.drawCallsWithinBudget = Boolean(drawCalls && drawCalls > 0 && drawCalls <= 48);
+      result.checks.drawCallsWithinContract = Boolean(drawCalls && drawCalls > 0 && drawCalls <= 40);
+      result.checks.pieces = pieces;
+      if (state.full32) result.checks.pieces32 = pieces === 32;
+      result.checks.fps = fps;
+      result.checks.reportedFps = perf.reportedFps ?? stats?.fps ?? null;
+      result.checks.fpsPositive = fps > 0;
+      result.checks.fpsTarget = targetFps;
+      result.checks.fpsTargetMet = fps >= targetFps;
       result.threeD = {
         view: layout.play?.view ?? null,
-        fps: stats?.fps ?? null,
-        drawCalls: stats?.drawCalls ?? null,
-        triangles: stats?.triangles ?? null,
-        pieces: stats?.pieces ?? null,
-        atLeast30: Boolean(stats && stats.fps >= 30),
-        softwareRendering: true,
+        fps,
+        reportedFps: perf.reportedFps ?? null,
+        minWindowFps: perf.minWindowFps,
+        maxWindowFps: perf.maxWindowFps,
+        drawCalls,
+        triangles: perf.triangles ?? stats?.triangles ?? null,
+        pieces,
+        full32: Boolean(state.full32),
+        targetFps,
+        targetMet: fps >= targetFps,
+        atLeast30: fps >= 30,
+        drawCallsWithinContract: result.checks.drawCallsWithinContract,
+        renderer: perf.renderer,
+        softwareRendering: Boolean(perf.renderer && /swiftshader|llvmpipe|software/i.test(perf.renderer)),
+        devicePixelRatio: perf.devicePixelRatio,
+        hardwareConcurrency: perf.hardwareConcurrency,
+        canvas: perf.canvas,
       };
       if (state.mobile) {
         const canvas = await page.locator('.board3d-canvas').boundingBox();
@@ -681,11 +809,22 @@ async function captureState(browser, base, state) {
         const dur = el ? getComputedStyle(el).transitionDuration : '';
         const board = document.querySelector('.board2d-grid');
         const transform = board ? getComputedStyle(board).transform : '';
-        return { transitionDuration: dur, boardTransform: transform };
+        const root = getComputedStyle(document.documentElement);
+        return {
+          transitionDuration: dur,
+          boardTransform: transform,
+          mediaMatches: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+          moveDuration: root.getPropertyValue('--dur-move').trim(),
+          flipDuration: root.getPropertyValue('--dur-flip').trim(),
+          hasBoard: Boolean(board),
+          hasEval: Boolean(el),
+        };
       });
       result.checks.reducedMotionInfo = rm;
-      result.checks.reducedMotionEvalCrossFade = rm.transitionDuration === '0.12s' || rm.transitionDuration.includes('0.12s');
-      result.checks.reducedMotionNoBoardTransform = rm.boardTransform === 'none';
+      result.checks.reducedMotionMedia = rm.mediaMatches === true;
+      result.checks.reducedMotionTokens = rm.moveDuration === '120ms' && rm.flipDuration === '120ms';
+      if (rm.hasEval) result.checks.reducedMotionEvalCrossFade = rm.transitionDuration === '0.12s' || rm.transitionDuration.includes('0.12s');
+      if (rm.hasBoard) result.checks.reducedMotionNoBoardTransform = rm.boardTransform === 'none';
     }
     if (state.id === 'a11y-focused') {
       result.checks.focusOutline = layout.focus;
@@ -2131,7 +2270,7 @@ async function main() {
       server: `python3 -m server.app --host 127.0.0.1 --port ${port}`,
       health: server.health,
       viewports: VIEWPORTS,
-      modes: ['mock network layer (API not merged yet)', 'cached chromium_headless_shell-1148'],
+      modes: ['mock network layer for deterministic states', 'cached chromium_headless_shell-1148'],
     },
     acceptanceSource: fs.existsSync(ACCEPTANCE) ? path.relative(ROOT, ACCEPTANCE) : null,
     states: [],
@@ -2239,15 +2378,25 @@ async function main() {
     }
 
     report.threeD = {
-      fpsTarget: 30,
-      renderer: 'headless chromium swiftshader (software WebGL2) — target measured on host GPU',
+      fpsTargets: { desktop: 60, mobile: 30, compact: 30 },
+      renderer: 'headless chromium WebGL2 (SwiftShader software rasterizer); physical LAN phone confirmation remains an operator step (see scripts/visual/perf_3d.mjs)',
+      drawCallContract: 40,
       targetStates: report.states.filter((st) => /^play-3d/.test(st.id)).map((st) => ({
         id: st.id,
+        viewport: st.viewport,
         view: st.threeD?.view ?? st.checks.layout?.play?.view ?? null,
         fps: st.threeD?.fps ?? st.checks.fps ?? null,
+        reportedFps: st.threeD?.reportedFps ?? null,
+        minWindowFps: st.threeD?.minWindowFps ?? null,
         drawCalls: st.threeD?.drawCalls ?? null,
         triangles: st.threeD?.triangles ?? null,
+        pieces: st.threeD?.pieces ?? null,
+        full32: st.threeD?.full32 ?? false,
+        targetFps: st.threeD?.targetFps ?? null,
+        targetMet: st.threeD?.targetMet ?? null,
         atLeast30: st.threeD?.atLeast30 ?? null,
+        drawCallsWithinContract: st.threeD?.drawCallsWithinContract ?? null,
+        renderer: st.threeD?.renderer ?? null,
       })),
       fallback: (() => {
         const st = report.states.find((x) => x.id === 'play-3d-fallback');
@@ -2319,8 +2468,14 @@ async function main() {
       consoleErrors: report.states.reduce((n, s) => n + (s.consoleErrors?.length || 0), 0),
       pageErrors: report.states.reduce((n, s) => n + (s.pageErrors?.length || 0), 0),
       remoteRequests: [...new Set(report.states.flatMap((s) => s.remoteRequests || []))],
-      threeDFps: (report.threeD?.targetStates || []).map((t) => ({ id: t.id, fps: t.fps, atLeast30: t.atLeast30 })),
+      threeDFps: (report.threeD?.targetStates || []).map((t) => ({ id: t.id, viewport: t.viewport, fps: t.fps, drawCalls: t.drawCalls, pieces: t.pieces, targetFps: t.targetFps, targetMet: t.targetMet, atLeast30: t.atLeast30 })),
       threeDFallback: report.threeD?.fallback || null,
+      matrix: {
+        viewports: VIEWPORTS,
+        statesByViewport: Object.fromEntries(Object.keys(VIEWPORTS).map((vp) => [vp, report.states.filter((st) => st.viewport === vp).length])),
+        forcedColorsStates: report.states.filter((st) => st.theme === 'forced-colors').length,
+        reducedMotionStates: report.states.filter((st) => (st.checks?.reducedMotionInfo !== undefined)).length,
+      },
     };
   } catch (error) {
     failed = true;
