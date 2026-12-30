@@ -1,0 +1,394 @@
+{
+  "schema": "tempo.visual-qa.v1",
+  "date": "2026-12-29",
+  "viewports": {
+    "desktop": [
+      1600,
+      1000
+    ],
+    "mobile": [
+      390,
+      844
+    ]
+  },
+  "themes": [
+    "dark",
+    "light",
+    "forced-colors"
+  ],
+  "method": "Automated screenshots (Playwright or equivalent) of each state; compare visually with mockups/; store in PR body or artifacts/evidence. axe 0 serious/critical; keyboard walk-through; 3D checks where relevant.",
+  "global_checks": [
+    "Text >= 4.5:1, large >= 3:1, focus/UI >= 3:1 in both themes",
+    "No text overlap or clipping at 1600x1000 and 390x844",
+    "Tabular numerals for clocks, evals, move numbers",
+    "Focus ring visible on every interactive element; dialogs trap and restore focus",
+    "prefers-reduced-motion, forced-colors and 200% zoom respected",
+    "No remote fonts/images; assets loaded from local /assets",
+    "No console errors; 2D/3D switch has no layout shift"
+  ],
+  "states": [
+    {
+      "id": "dashboard-dark",
+      "route": "/",
+      "viewport": "desktop",
+      "theme": "dark",
+      "mockup": "mockups/01-dashboard.png",
+      "checks": [
+        "resume card",
+        "plan rows",
+        "stats",
+        "daily puzzle",
+        "focus heatmap summary"
+      ]
+    },
+    {
+      "id": "dashboard-light",
+      "route": "/",
+      "viewport": "desktop",
+      "theme": "light",
+      "mockup": "mockups/01-dashboard-light.png",
+      "checks": [
+        "light token parity",
+        "no remote images"
+      ]
+    },
+    {
+      "id": "dashboard-mobile",
+      "route": "/",
+      "viewport": "mobile",
+      "theme": "dark",
+      "mockup": "mockups/mobile-dashboard.png",
+      "checks": [
+        "tab bar 66px",
+        "touch targets >=44",
+        "no horizontal scroll"
+      ]
+    },
+    {
+      "id": "play-start",
+      "route": "/play",
+      "viewport": "desktop",
+      "theme": "dark",
+      "mockup": "mockups/02-play.png",
+      "checks": [
+        "strength/time controls",
+        "eval bar",
+        "legal dots",
+        "hint bar",
+        "move list"
+      ]
+    },
+    {
+      "id": "play-mobile",
+      "route": "/play",
+      "viewport": "mobile",
+      "theme": "dark",
+      "mockup": "mockups/mobile-play.png",
+      "checks": [
+        "board 358px",
+        "46px toolbar",
+        "bottom sheet"
+      ]
+    },
+    {
+      "id": "play-engine-starting",
+      "route": "/play",
+      "viewport": "desktop",
+      "theme": "dark",
+      "setup": "healthz engine not ready",
+      "checks": [
+        "amber chip",
+        "Play disabled with explanation",
+        "recoverable"
+      ]
+    },
+    {
+      "id": "play-engine-error",
+      "route": "/play",
+      "viewport": "desktop",
+      "theme": "dark",
+      "setup": "engine crash mid-game",
+      "checks": [
+        "toast + banner",
+        "position kept",
+        "restart action"
+      ]
+    },
+    {
+      "id": "play-promotion",
+      "route": "/play",
+      "viewport": "mobile",
+      "theme": "dark",
+      "setup": "pawn on 7th rank",
+      "checks": [
+        "4-choice promotion dialog",
+        "keyboard operable",
+        "focus trap"
+      ]
+    },
+    {
+      "id": "play-3d",
+      "route": "/play?view=3d",
+      "viewport": "desktop",
+      "theme": "dark",
+      "mockup": "mockups/08-play-3d.png",
+      "checks": [
+        "60 fps chip",
+        "camera presets",
+        "budget card",
+        "draw calls <=48"
+      ]
+    },
+    {
+      "id": "play-3d-mobile",
+      "route": "/play?view=3d",
+      "viewport": "mobile",
+      "theme": "dark",
+      "checks": [
+        "touch orbit",
+        "state parity with 2D",
+        ">=30 fps"
+      ]
+    },
+    {
+      "id": "play-3d-fallback",
+      "route": "/play?view=3d",
+      "viewport": "desktop",
+      "theme": "dark",
+      "setup": "webglcontextlost",
+      "checks": [
+        "2D board takes over",
+        "toast + Retry 3D",
+        "no state loss"
+      ]
+    },
+    {
+      "id": "analysis-ready",
+      "route": "/analyze/:gameId",
+      "viewport": "desktop",
+      "theme": "dark",
+      "mockup": "mockups/03-analysis.png",
+      "checks": [
+        "eval graph",
+        "engine lines depth/WDL",
+        "grading labels",
+        "annotation + variations",
+        "export PGN"
+      ]
+    },
+    {
+      "id": "analysis-mobile",
+      "route": "/analyze/:gameId",
+      "viewport": "mobile",
+      "theme": "dark",
+      "mockup": "mockups/mobile-analysis.png",
+      "checks": [
+        "graph strip",
+        "nav row",
+        "annotation card"
+      ]
+    },
+    {
+      "id": "analysis-running",
+      "route": "/analyze/:gameId",
+      "viewport": "desktop",
+      "theme": "dark",
+      "setup": "analysis in progress",
+      "checks": [
+        "progress + cancel",
+        "partial results rendered",
+        "no raw UCI dumped"
+      ]
+    },
+    {
+      "id": "puzzle-solved",
+      "route": "/puzzles",
+      "viewport": "desktop",
+      "theme": "dark",
+      "mockup": "mockups/04-puzzles.png",
+      "checks": [
+        "solved banner + rating delta",
+        "fork filter",
+        "FEN card"
+      ]
+    },
+    {
+      "id": "puzzle-wrong",
+      "route": "/puzzles",
+      "viewport": "desktop",
+      "theme": "dark",
+      "setup": "wrong move played",
+      "checks": [
+        "error colour + icon + text",
+        "retry",
+        "board resets"
+      ]
+    },
+    {
+      "id": "puzzle-mobile",
+      "route": "/puzzles",
+      "viewport": "mobile",
+      "theme": "dark",
+      "mockup": "mockups/mobile-puzzle.png",
+      "checks": [
+        "board first",
+        "hint/solution/next",
+        "session card"
+      ]
+    },
+    {
+      "id": "puzzle-custom-fen-error",
+      "route": "/puzzles?mode=custom",
+      "viewport": "desktop",
+      "theme": "light",
+      "setup": "invalid FEN",
+      "checks": [
+        "inline error + icon",
+        "field error state",
+        "keyboard focus"
+      ]
+    },
+    {
+      "id": "openings-drill",
+      "route": "/openings",
+      "viewport": "desktop",
+      "theme": "dark",
+      "mockup": "mockups/05-openings.png",
+      "checks": [
+        "explorer W/D/L text",
+        "repertoire due counts",
+        "grade intervals as text"
+      ]
+    },
+    {
+      "id": "openings-offline",
+      "route": "/openings",
+      "viewport": "desktop",
+      "theme": "dark",
+      "setup": "no network",
+      "checks": [
+        "local CC0 opening works",
+        "online tabs show offline/cached state"
+      ]
+    },
+    {
+      "id": "library",
+      "route": "/library",
+      "viewport": "desktop",
+      "theme": "dark",
+      "mockup": "mockups/06-library.png",
+      "checks": [
+        "table semantics",
+        "filters",
+        "import rail",
+        "history"
+      ]
+    },
+    {
+      "id": "library-empty",
+      "route": "/library",
+      "viewport": "desktop",
+      "theme": "light",
+      "setup": "no games",
+      "checks": [
+        "empty state with dropzone + sample PGN",
+        "no dead ends"
+      ]
+    },
+    {
+      "id": "import-running",
+      "route": "/library",
+      "viewport": "mobile",
+      "theme": "dark",
+      "setup": "Lichess fetch in progress",
+      "checks": [
+        "progress + cancel",
+        "aria-live announcements"
+      ]
+    },
+    {
+      "id": "settings",
+      "route": "/settings",
+      "viewport": "desktop",
+      "theme": "dark",
+      "mockup": "mockups/07-settings.png",
+      "checks": [
+        "theme switch",
+        "4 board theme cards",
+        "toolbox tiles",
+        "a11y switches",
+        "backup info"
+      ]
+    },
+    {
+      "id": "settings-high-contrast",
+      "route": "/settings",
+      "viewport": "desktop",
+      "theme": "forced-colors",
+      "checks": [
+        "system colours",
+        "2px borders",
+        "focus visible"
+      ]
+    },
+    {
+      "id": "a11y-focused",
+      "route": "/play",
+      "viewport": "desktop",
+      "theme": "dark",
+      "setup": "keyboard focus on a board square",
+      "checks": [
+        "3px focus ring + 2px offset",
+        "not obscured",
+        "square announced"
+      ]
+    },
+    {
+      "id": "a11y-reduced-motion",
+      "route": "/play",
+      "viewport": "desktop",
+      "theme": "dark",
+      "setup": "prefers-reduced-motion: reduce",
+      "checks": [
+        "cross-fade only",
+        "no flip transform"
+      ]
+    },
+    {
+      "id": "a11y-text-zoom",
+      "route": "/puzzles",
+      "viewport": "mobile",
+      "theme": "light",
+      "setup": "200% text zoom",
+      "checks": [
+        "no horizontal scroll",
+        "no clipped text"
+      ]
+    },
+    {
+      "id": "a11y-colorblind-tidal",
+      "route": "/puzzles",
+      "viewport": "desktop",
+      "theme": "dark",
+      "setup": "board theme tidal",
+      "checks": [
+        "selection brackets",
+        "check triangle",
+        "last-move dash",
+        "legal dot vs capture ring"
+      ]
+    },
+    {
+      "id": "a11y-contrast-board",
+      "route": "/puzzles",
+      "viewport": "desktop",
+      "theme": "dark",
+      "setup": "board theme contour",
+      "checks": [
+        "18:1 square separation",
+        "shape cues",
+        "piece keylines"
+      ]
+    }
+  ]
+}

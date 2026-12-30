@@ -1,0 +1,96 @@
+{
+ "schema": "tempo.visual-qa.baseline.v1",
+ "generatedAt": "2026-12-30T00:31:46.735Z",
+ "states": {
+  "play-start-dark": {
+   "sha256": "ef8afc83e94ea4ec07d461026766cd16cb0686a9e13c8ebcb226762149ffabb5",
+   "bytes": 222923,
+   "viewport": "desktop",
+   "theme": "dark"
+  },
+  "play-start-light": {
+   "sha256": "e58d2dfd6ce6c145f7764c92e3314eb06331e056bcd6fce75901d8fe66d3b21b",
+   "bytes": 183068,
+   "viewport": "desktop",
+   "theme": "light"
+  },
+  "play-mobile-dark": {
+   "sha256": "ae80a3b3f97595992ad92c5cfe5bec49fb431953b10140b0b902d66925145afa",
+   "bytes": 62865,
+   "viewport": "mobile",
+   "theme": "dark"
+  },
+  "play-mobile-light": {
+   "sha256": "1f70a12be6a94014d2bf939a05815261968a060978e1db539d71f49469db9401",
+   "bytes": 54109,
+   "viewport": "mobile",
+   "theme": "light"
+  },
+  "play-engine-starting": {
+   "sha256": "4c06089732d1b29d400e82521010cb09abbdb90c9a0660b778cc79ea580bb858",
+   "bytes": 218765,
+   "viewport": "desktop",
+   "theme": "dark"
+  },
+  "play-engine-error": {
+   "sha256": "170dcf2e765fba077e5f5cbe6c2ebfab071a962ba008b89b574d75706c117e6f",
+   "bytes": 223563,
+   "viewport": "desktop",
+   "theme": "dark"
+  },
+  "play-promotion": {
+   "sha256": "212c5c0476f8d4b06f4dde756c4a7b89d4ca3214e11256f6069527f8c92c6f3e",
+   "bytes": 47812,
+   "viewport": "mobile",
+   "theme": "dark"
+  },
+  "play-3d": {
+   "sha256": "901fc967471f348d9e5d265465c85e6418012acabb8ccbde9f3bb21e2a5c78e9",
+   "bytes": 288694,
+   "viewport": "desktop",
+   "theme": "dark"
+  },
+  "play-3d-light": {
+   "sha256": "1994e2e5ffdcf3cc170695511f89836fd955903f127e592e31e2036e28f0171d",
+   "bytes": 247282,
+   "viewport": "desktop",
+   "theme": "light"
+  },
+  "play-3d-mobile": {
+   "sha256": "e189c99d6dcfca51fc743a10ad54d2d3f7f97a3dbc74ddc6509f64b1d1af49e5",
+   "bytes": 111577,
+   "viewport": "mobile",
+   "theme": "dark"
+  },
+  "play-3d-fallback": {
+   "sha256": "06ce5cd9e20816d75d576cf21101a558a35116c63e00f2bf4226834942f89d5a",
+   "bytes": 228565,
+   "viewport": "desktop",
+   "theme": "dark"
+  },
+  "a11y-focused": {
+   "sha256": "a9fbc25a7ed091dca02c76dcae2a720efcf5efd5f5ecca06f76c0cd88bf49fad",
+   "bytes": 223053,
+   "viewport": "desktop",
+   "theme": "dark"
+  },
+  "a11y-reduced-motion": {
+   "sha256": "ef8afc83e94ea4ec07d461026766cd16cb0686a9e13c8ebcb226762149ffabb5",
+   "bytes": 222923,
+   "viewport": "desktop",
+   "theme": "dark"
+  },
+  "play-board-tidal": {
+   "sha256": "471d8796425f36246878c5c425c74bd8accbafeff3de9fdad98fc05a193a2f93",
+   "bytes": 229984,
+   "viewport": "desktop",
+   "theme": "dark"
+  },
+  "play-board-contour": {
+   "sha256": "a27ca60a43789cafac456f42feb4afb32ef75a4e85213a52c00bdfe1b0a48c0a",
+   "bytes": 220509,
+   "viewport": "desktop",
+   "theme": "dark"
+  }
+ }
+}

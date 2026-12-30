@@ -1,0 +1,28 @@
+{
+  "schema": "tempo.keyboard.v1",
+  "global": {
+    "Tab": "move focus",
+    "Shift+Tab": "move focus backwards",
+    "Cmd/Ctrl+K": "command palette",
+    "1-7": "jump to Dashboard/Play/Analyze/Puzzles/Openings/Library/Toolbox",
+    "?": "shortcuts sheet",
+    "Esc": "close/clear"
+  },
+  "board": {
+    "Arrow keys": "roving focus across squares",
+    "Enter/Space": "select piece then move to highlighted square",
+    "U": "takeback",
+    "H": "hint",
+    "F": "flip board",
+    "N/P": "next/previous move (analysis)",
+    "[ / ]": "ply step",
+    "R": "resign (confirm)"
+  },
+  "puzzle": {
+    "H": "hint",
+    "S": "show solution",
+    "Enter": "next puzzle",
+    "R": "retry",
+    "Esc": "end session"
+  }
+}

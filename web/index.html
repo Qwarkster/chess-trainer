@@ -3,14 +3,35 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="description" content="Tempo — a quiet local/LAN chess study workspace." />
     <title>Tempo — Chess Trainer</title>
+    <link rel="icon" type="image/svg+xml" href="/assets/brand/tempo-mark.svg" />
+    <link rel="stylesheet" href="/styles/tokens.css" />
     <link rel="stylesheet" href="/styles/main.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "/vendor/three/three.module.js",
+          "three/addons/": "/vendor/three/addons/"
+        }
+      }
+    </script>
   </head>
   <body>
-    <main id="app">
-      <h1>Tempo</h1>
-      <p>Local/LAN chess trainer — bootstrap shell.</p>
-    </main>
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <div id="app">
+      <noscript>
+        <main class="noscript">
+          <h1>Tempo</h1>
+          <p>Tempo needs JavaScript for the interactive board. Enable JavaScript and reload.</p>
+        </main>
+      </noscript>
+    </div>
+    <div id="live-polite" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+    <div id="live-assertive" class="sr-only" aria-live="assertive" aria-atomic="true"></div>
+    <div id="toasts" class="toast-region" role="region" aria-live="polite" aria-atomic="false" aria-label="Notifications"></div>
+    <div id="dialog-root"></div>
     <script type="module" src="/app/main.js"></script>
   </body>
 </html>

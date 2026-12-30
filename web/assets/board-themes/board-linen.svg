@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="512" height="512" viewBox="0 0 512 512">
+  <title>tempo-board-linen</title>
+  <g id="Layer_1" data-name="Layer 1">
+    <rect x="0" y="0" width="64" height="64" fill="#f1ebdd"/>
+    <rect x="64" y="0" width="64" height="64" fill="#a9b69a"/>
+    <rect x="128" y="0" width="64" height="64" fill="#f1ebdd"/>
+    <rect x="192" y="0" width="64" height="64" fill="#a9b69a"/>
+    <rect x="256" y="0" width="64" height="64" fill="#f1ebdd"/>
+    <rect x="320" y="0" width="64" height="64" fill="#a9b69a"/>
+    <rect x="384" y="0" width="64" height="64" fill="#f1ebdd"/>
+    <rect x="448" y="0" width="64" height="64" fill="#a9b69a"/>
+    <rect x="0" y="64" width="64" height="64" fill="#a9b69a"/>
+    <rect x="64" y="64" width="64" height="64" fill="#f1ebdd"/>
+    <rect x="128" y="64" width="64" height="64" fill="#a9b69a"/>
+    <rect x="192" y="64" width="64" height="64" fill="#f1ebdd"/>
+    <rect x="256" y="64" width="64" height="64" fill="#a9b69a"/>
+    <rect x="320" y="64" width="64" height="64" fill="#f1ebdd"/>
+    <rect x="384" y="64" width="64" height="64" fill="#a9b69a"/>
+    <rect x="448" y="64" width="64" height="64" fill="#f1ebdd"/>
+    <rect x="0" y="128" width="64" height="64" fill="#f1ebdd"/>
+    <rect x="64" y="128" width="64" height="64" fill="#a9b69a"/>
+    <rect x="128" y="128" width="64" height="64" fill="#f1ebdd"/>
+    <rect x="192" y="128" width="64" height="64" fill="#a9b69a"/>
+    <rect x="256" y="128" width="64" height="64" fill="#f1ebdd"/>
+    <rect x="320" y="128" width="64" height="64" fill="#a9b69a"/>
+    <rect x="384" y="128" width="64" height="64" fill="#f1ebdd"/>
+    <rect x="448" y="128" width="64" height="64" fill="#a9b69a"/>
+    <rect x="0" y="192" width="64" height="64" fill="#a9b69a"/>
+    <rect x="64" y="192" width="64" height="64" fill="#f1ebdd"/>
+    <rect x="128" y="192" width="64" height="64" fill="#a9b69a"/>
+    <rect x="192" y="192" width="64" height="64" fill="#f1ebdd"/>
+    <rect x="256" y="192" width="64" height="64" fill="#a9b69a"/>
+    <rect x="320" y="192" width="64" height="64" fill="#f1ebdd"/>
+    <rect x="384" y="192" width="64" height="64" fill="#a9b69a"/>
+    <rect x="448" y="192" width="64" height="64" fill="#f1ebdd"/>
+    <rect x="0" y="256" width="64" height="64" fill="#f1ebdd"/>
+    <rect x="64" y="256" width="64" height="64" fill="#a9b69a"/>
+    <rect x="128" y="256" width="64" height="64" fill="#f1ebdd"/>
+    <rect x="192" y="256" width="64" height="64" fill="#a9b69a"/>
+    <rect x="256" y="256" width="64" height="64" fill="#f1ebdd"/>
+    <rect x="320" y="256" width="64" height="64" fill="#a9b69a"/>
+    <rect x="384" y="256" width="64" height="64" fill="#f1ebdd"/>
+    <rect x="448" y="256" width="64" height="64" fill="#a9b69a"/>
+    <rect x="0" y="320" width="64" height="64" fill="#a9b69a"/>
+    <rect x="64" y="320" width="64" height="64" fill="#f1ebdd"/>
+    <rect x="128" y="320" width="64" height="64" fill="#a9b69a"/>
+    <rect x="192" y="320" width="64" height="64" fill="#f1ebdd"/>
+    <rect x="256" y="320" width="64" height="64" fill="#a9b69a"/>
+    <rect x="320" y="320" width="64" height="64" fill="#f1ebdd"/>
+    <rect x="384" y="320" width="64" height="64" fill="#a9b69a"/>
+    <rect x="448" y="320" width="64" height="64" fill="#f1ebdd"/>
+    <rect x="0" y="384" width="64" height="64" fill="#f1ebdd"/>
+    <rect x="64" y="384" width="64" height="64" fill="#a9b69a"/>
+    <rect x="128" y="384" width="64" height="64" fill="#f1ebdd"/>
+    <rect x="192" y="384" width="64" height="64" fill="#a9b69a"/>
+    <rect x="256" y="384" width="64" height="64" fill="#f1ebdd"/>
+    <rect x="320" y="384" width="64" height="64" fill="#a9b69a"/>
+    <rect x="384" y="384" width="64" height="64" fill="#f1ebdd"/>
+    <rect x="448" y="384" width="64" height="64" fill="#a9b69a"/>
+    <rect x="0" y="448" width="64" height="64" fill="#a9b69a"/>
+    <rect x="64" y="448" width="64" height="64" fill="#f1ebdd"/>
+    <rect x="128" y="448" width="64" height="64" fill="#a9b69a"/>
+    <rect x="192" y="448" width="64" height="64" fill="#f1ebdd"/>
+    <rect x="256" y="448" width="64" height="64" fill="#a9b69a"/>
+    <rect x="320" y="448" width="64" height="64" fill="#f1ebdd"/>
+    <rect x="384" y="448" width="64" height="64" fill="#a9b69a"/>
+    <rect x="448" y="448" width="64" height="64" fill="#f1ebdd"/>
+  </g>
+</svg>

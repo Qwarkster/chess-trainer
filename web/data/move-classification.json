@@ -1,0 +1,55 @@
+{
+  "schema": "tempo.move-classification.v1",
+  "note": "Every badge pairs colour + glyph + text label; ordering follows severity.",
+  "classes": {
+    "best": {
+      "label": "Best",
+      "glyph": "\u2605",
+      "color": "#33D6C2",
+      "dark": "#2FD3C0",
+      "light": "#0A6E64"
+    },
+    "excellent": {
+      "label": "Excellent",
+      "glyph": "!",
+      "color": "#6BB8FF",
+      "dark": "#6BB8FF",
+      "light": "#1B5FA5"
+    },
+    "good": {
+      "label": "Good",
+      "glyph": "\u2713",
+      "color": "#4CD58A",
+      "dark": "#4CD58A",
+      "light": "#1B7A49"
+    },
+    "book": {
+      "label": "Book",
+      "glyph": "\u00b6",
+      "color": "#E9B35B",
+      "dark": "#E9B35B",
+      "light": "#985F0F"
+    },
+    "inaccuracy": {
+      "label": "Inaccuracy",
+      "glyph": "?!",
+      "color": "#F0C24B",
+      "dark": "#F0C24B",
+      "light": "#8A6408"
+    },
+    "mistake": {
+      "label": "Mistake",
+      "glyph": "?",
+      "color": "#F08A5D",
+      "dark": "#F08A5D",
+      "light": "#A84312"
+    },
+    "blunder": {
+      "label": "Blunder",
+      "glyph": "??",
+      "color": "#F07171",
+      "dark": "#F07171",
+      "light": "#B33232"
+    }
+  }
+}

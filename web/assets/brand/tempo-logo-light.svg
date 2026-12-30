@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="260" height="64" viewBox="0 0 260 64" role="img" aria-label="Tempo logo">
+  <rect x="0" y="0" width="64" height="64" rx="16" fill="#0D7C72"/>
+  <rect x="11" y="34" width="19" height="19" rx="4" fill="#FFFFFF"/>
+  <rect x="34" y="34" width="19" height="19" rx="4" fill="#FFFFFF" opacity="0.62"/>
+  <rect x="11" y="11" width="19" height="19" rx="4" fill="#FFFFFF" opacity="0.86"/>
+  <path d="M45 8 L56 19 L45 30 L34 19 Z" fill="#FCF9F3"/>
+  <path d="M45 12 L52 19 L45 26 L38 19 Z" fill="#FFFFFF"/>
+  <text x="78" y="43" font-family="Montserrat, Inter, Arial, sans-serif" font-size="40" font-weight="800" letter-spacing="-1.2" fill="#14202B">tempo</text>
+  <text x="80" y="59" font-family="Inter, Arial, sans-serif" font-size="10.5" font-weight="500" fill="#566676">Study at your own tempo.</text>
+</svg>

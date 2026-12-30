@@ -1,0 +1,9 @@
+{
+  "name": "tempo-visual-qa",
+  "private": true,
+  "type": "module",
+  "description": "One-command visual/a11y QA harness for Tempo (Playwright-core + cached chromium_headless_shell-1148 + axe-core)",
+  "dependencies": {
+    "playwright-core": "1.49.1"
+  }
+}

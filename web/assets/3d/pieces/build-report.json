@@ -1,0 +1,223 @@
+{
+  "tool": "SolidCraft 0.72.1 (solidcraft-cli, headless)",
+  "date": "2026-12-29",
+  "contract": "glTF 2.0 binary \u00b7 Y-up \u00b7 metres \u00b7 base at y=0 \u00b7 1 mesh/material per piece \u00b7 no textures v1",
+  "pieces": {
+    "pawn": {
+      "bytes": 130512,
+      "sha256": "0e808964be24010055b081b677bed27a7f121f37a003e5f62f5b3759193d4082",
+      "triangles": 4152,
+      "vertices": 3316,
+      "meshes": 1,
+      "materials": 1,
+      "nodes": [
+        "pawn",
+        "pawn"
+      ],
+      "bounds_m": [
+        [
+          -0.016,
+          -0.0,
+          -0.016
+        ],
+        [
+          0.016,
+          0.04,
+          0.016
+        ]
+      ],
+      "y_up": true,
+      "base_at_zero": true,
+      "height_mm": 40,
+      "script": "3d/solidcraft-scripts/pawn.solidcraft.json",
+      "glb": "assets/pieces-3d/pawn.glb",
+      "command": "/home/dave/.cache/artcraft-mcp-demo/solidcraft/solidcraft-cli run /home/dave/projects/agents/agents/frontend/artifacts/chess-trainer-design/3d/solidcraft-scripts/pawn.solidcraft.json"
+    },
+    "rook": {
+      "bytes": 117600,
+      "sha256": "640dd5904e7c40fb3e5ae9f8e56fd2842960c113216441f244dedd49c9c0a59a",
+      "triangles": 3800,
+      "vertices": 2954,
+      "meshes": 1,
+      "materials": 1,
+      "nodes": [
+        "rook",
+        "rook"
+      ],
+      "bounds_m": [
+        [
+          -0.017,
+          -0.0,
+          -0.017
+        ],
+        [
+          0.017,
+          0.046,
+          0.017
+        ]
+      ],
+      "y_up": true,
+      "base_at_zero": true,
+      "height_mm": 46,
+      "script": "3d/solidcraft-scripts/rook.solidcraft.json",
+      "glb": "assets/pieces-3d/rook.glb",
+      "command": "/home/dave/.cache/artcraft-mcp-demo/solidcraft/solidcraft-cli run /home/dave/projects/agents/agents/frontend/artifacts/chess-trainer-design/3d/solidcraft-scripts/rook.solidcraft.json"
+    },
+    "knight": {
+      "bytes": 26952,
+      "sha256": "b99f1ea5e82614d3b834cd40ec5df366ef39241aa5087f3d587fc2129b862ddd",
+      "triangles": 784,
+      "vertices": 684,
+      "meshes": 1,
+      "materials": 1,
+      "nodes": [
+        "knight",
+        "knight"
+      ],
+      "bounds_m": [
+        [
+          -0.018,
+          0.0,
+          -0.0155
+        ],
+        [
+          0.0155,
+          0.055,
+          0.0155
+        ]
+      ],
+      "y_up": true,
+      "base_at_zero": true,
+      "height_mm": 55,
+      "script": "3d/solidcraft-scripts/knight.solidcraft.json",
+      "glb": "assets/pieces-3d/knight.glb",
+      "command": "/home/dave/.cache/artcraft-mcp-demo/solidcraft/solidcraft-cli run /home/dave/projects/agents/agents/frontend/artifacts/chess-trainer-design/3d/solidcraft-scripts/knight.solidcraft.json"
+    },
+    "bishop": {
+      "bytes": 146168,
+      "sha256": "1ff09e7ccb2e62001749d44cbd58fe2546e5e8aa7bc4baab0563e4e6915896ae",
+      "triangles": 4662,
+      "vertices": 3713,
+      "meshes": 1,
+      "materials": 1,
+      "nodes": [
+        "bishop",
+        "bishop"
+      ],
+      "bounds_m": [
+        [
+          -0.017,
+          -0.0,
+          -0.017
+        ],
+        [
+          0.017,
+          0.058,
+          0.017
+        ]
+      ],
+      "y_up": true,
+      "base_at_zero": true,
+      "height_mm": 58,
+      "script": "3d/solidcraft-scripts/bishop.solidcraft.json",
+      "glb": "assets/pieces-3d/bishop.glb",
+      "command": "/home/dave/.cache/artcraft-mcp-demo/solidcraft/solidcraft-cli run /home/dave/projects/agents/agents/frontend/artifacts/chess-trainer-design/3d/solidcraft-scripts/bishop.solidcraft.json"
+    },
+    "queen": {
+      "bytes": 139636,
+      "sha256": "85fe6c62997232eb5750e74ad50ccbd7ae971ee02146d0dc9f5335e1ee5c0e9b",
+      "triangles": 4192,
+      "vertices": 3676,
+      "meshes": 1,
+      "materials": 1,
+      "nodes": [
+        "queen",
+        "queen"
+      ],
+      "bounds_m": [
+        [
+          -0.0175,
+          -0.0,
+          -0.0175
+        ],
+        [
+          0.0175,
+          0.068,
+          0.0175
+        ]
+      ],
+      "y_up": true,
+      "base_at_zero": true,
+      "height_mm": 68,
+      "script": "3d/solidcraft-scripts/queen.solidcraft.json",
+      "glb": "assets/pieces-3d/queen.glb",
+      "command": "/home/dave/.cache/artcraft-mcp-demo/solidcraft/solidcraft-cli run /home/dave/projects/agents/agents/frontend/artifacts/chess-trainer-design/3d/solidcraft-scripts/queen.solidcraft.json"
+    },
+    "king": {
+      "bytes": 137028,
+      "sha256": "d8541b0bd75d5e31c84655e78da138332081ab7ef6cb7e780a7569ac082f98ff",
+      "triangles": 4050,
+      "vertices": 3615,
+      "meshes": 2,
+      "materials": 1,
+      "nodes": [
+        "king",
+        "king",
+        "king (1)"
+      ],
+      "bounds_m": [
+        [
+          -0.018,
+          -0.0,
+          -0.018
+        ],
+        [
+          0.018,
+          0.086,
+          0.018
+        ]
+      ],
+      "y_up": true,
+      "base_at_zero": true,
+      "height_mm": 86,
+      "script": "3d/solidcraft-scripts/king.solidcraft.json",
+      "glb": "assets/pieces-3d/king.glb",
+      "command": "/home/dave/.cache/artcraft-mcp-demo/solidcraft/solidcraft-cli run /home/dave/projects/agents/agents/frontend/artifacts/chess-trainer-design/3d/solidcraft-scripts/king.solidcraft.json"
+    }
+  },
+  "board": {
+    "bytes": 2568,
+    "sha256": "cc5b16a60c619216dedc016ac1ef4d02e716104c411cf196e3aed9bfa14b6a14",
+    "triangles": 28,
+    "vertices": 48,
+    "meshes": 1,
+    "materials": 1,
+    "nodes": [
+      "board",
+      "frame"
+    ],
+    "bounds_m": [
+      [
+        -0.24,
+        0.0,
+        -0.24
+      ],
+      [
+        0.24,
+        0.016,
+        0.24
+      ]
+    ],
+    "y_up": true,
+    "base_at_zero": true,
+    "glb": "assets/board-3d/board.glb",
+    "script": "3d/solidcraft-scripts/board.solidcraft.json",
+    "command": "/home/dave/.cache/artcraft-mcp-demo/solidcraft/solidcraft-cli run /home/dave/projects/agents/agents/frontend/artifacts/chess-trainer-design/3d/solidcraft-scripts/board.solidcraft.json"
+  },
+  "totals": {
+    "piece_bytes": 697896,
+    "piece_triangles": 21640,
+    "piece_mb": 0.698,
+    "all_ok": true
+  }
+}
