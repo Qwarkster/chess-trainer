@@ -140,6 +140,14 @@ class OpeningIndex:
                         ply = max(1, int(row.get("plies") or 1))
                     except (TypeError, ValueError):
                         ply = 1
+                    parts = precomputed.split()
+                    if len(parts) >= 4 and parts[3] != "-":
+                        try:
+                            precomputed = epd_key_from_board(
+                                Board(" ".join(parts[:4]) + " 0 1")
+                            )
+                        except InvalidFen:
+                            continue
                     line_key = f"{eco}:{name}"
                     candidate = {
                         "eco": eco,
