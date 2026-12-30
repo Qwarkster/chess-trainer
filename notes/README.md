@@ -5,6 +5,8 @@ Project notes for `Qwarkster/chess-trainer`. One line per note; keep this index 
 
 - [INTAKE](INTAKE.md) — what/why/policy: web request, public repo, no Actions, LAN-only, original art.
 - [OVERVIEW](OVERVIEW.md) — stack, commands, layout, data/backups, secrets, engine install.
+- [DATA](DATA.md) — data sources, licences, storage layout and provenance checklist (skeleton).
+- [ART](ART.md) — original art/3D/font/vendor inventory, manifest and provenance rules.
 - [PLAN](../docs/PLAN.md) — authoritative plan and phased roadmap (copied from triage at bootstrap).
 
 Roles: lead `pm`; contributors `main`, `implementer`, `frontend`, `generalist`,
